@@ -248,6 +248,7 @@ jobs:
           if ($left.Count -gt 0) { $left | Format-Table FullName; Write-Error 'dossier de travail distant non nettoyé'; exit 1 }
           if (Get-ChildItem -Recurse -File -Filter result.json Geometre/geometre-data/dossiers | Select-String -Pattern 'Ã©' -SimpleMatch -List) { Write-Warning 'accents abîmés dans le dossier' }
           if ($code -gt 2) { exit 1 }
+          exit 0
       - uses: actions/upload-artifact@v7
         if: always()
         with:
