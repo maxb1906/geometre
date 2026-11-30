@@ -246,7 +246,7 @@ jobs:
           # Le dossier run-<id> doit avoir disparu (la racine fixe peut rester, vide).
           $left = @(Get-ChildItem -Recurse -Force C:\ProgramData\Geometre -ErrorAction SilentlyContinue)
           if ($left.Count -gt 0) { $left | Format-Table FullName; Write-Error 'dossier de travail distant non nettoyé'; exit 1 }
-          if (Select-String -Path Geometre/geometre-data/dossiers -Pattern 'Ã©' -Recurse -SimpleMatch -List -ErrorAction SilentlyContinue) { Write-Warning 'accents abîmés dans le dossier' }
+          if (Get-ChildItem -Recurse -File -Filter result.json Geometre/geometre-data/dossiers | Select-String -Pattern 'Ã©' -SimpleMatch -List) { Write-Warning 'accents abîmés dans le dossier' }
           if ($code -gt 2) { exit 1 }
       - uses: actions/upload-artifact@v7
         if: always()
