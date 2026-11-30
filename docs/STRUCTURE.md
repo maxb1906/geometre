@@ -1,0 +1,301 @@
+# Géomètre — Console de la suite : accès centralisé, bilans et audits « en un clic »
+
+> **Statut : cadrage validé** (2026-11-30), développement à lancer sur la devbox dans `/home/ubuntu/projets/geometre`.
+> Console qui fédère [[Arpent]], [[Aplomb]], [[Jalon]], [[Rodage]], [[Cadastre]], [[Relevé]], [[Scellé]], [[Tamis]] et [[Trousseau]] en **une suite** : un point d'entrée, des bilans prêts à lancer, un dossier d'intervention consolidé.
+> Ce fichier consigne tous les choix et servira de suivi d'implémentation pour Claude Code ; les décisions datées sont dans le **Journal des décisions** en fin de fichier.
+
+## 0. Décisions prises
+
+| Sujet | Choix |
+|---|---|
+| Nom | À confirmer — proposition **Géomètre** |
+| Forme | **Lanceur séparé + contrat commun** : un exe console qui pilote les exe existants via une sous-commande `suite` normalisée ; chaque outil reste autonome et publiable seul |
+| Portée | **Local + distant dès la v1** (machine courante et autres machines du réseau) |
+| Transport distant | PowerShell Remoting (WinRM) piloté par la console ; aucun agent, aucun service installé |
+| Livrable | **Dossier d'intervention** : synthèse consolidée HTML + PDF, rapports de chaque outil, annexes, archivé par client / site / machine |
+| Interfaces | Fenêtre Wails v2 + Svelte 5 (comme Aplomb, Jalon, Scellé) **et** CLI complète |
+| Plateformes | Console : Windows amd64 + arm64. Binaire Linux CLI pour les tests sur la devbox uniquement |
+| Stack | Go, `CGO_ENABLED=0` sous Windows |
+| Licence | GPL-3.0 |
+| Langues | Français + anglais |
+| Dépôt | GitHub public (nom selon § 11) + module partagé `maxb1906/socle` |
+| Nature | Lecture seule, comme chaque outil : la console n'exécute **jamais** de remédiation (ni le `.ps1` d'Aplomb, ni le nettoyage de Cadastre) |
+
+**Non-objectifs v1** : pas d'agent permanent ni de supervision continue, pas de planification, pas de serveur central ni de cloud, pas d'activation de WinRM sur les cibles (la console le constate, elle ne le configure pas), pas d'exécution façon PsExec (création de service distant), pas de cibles distantes Linux/macOS, pas de comparaison automatique avec le bilan précédent (piste v2), pas de mise à jour silencieuse des outils.
+
+## 1. Concept
+
+Aujourd'hui, chaque outil est un exe portable autonome, avec sa propre interface, son propre dossier de données et son propre rapport. En intervention, on enchaîne les outils à la main et on recolle les rapports.
+
+La console change l'unité de travail : on ne lance plus « un outil », on lance **un bilan** sur **une ou plusieurs machines**.
+
+1. On choisit un **bilan** (tuile) : « Bilan poste », « Bilan réseau », « Incident »…
+2. On choisit les **cibles** : cette machine, une liste, une sélection importée d'Arpent ou de Trousseau
+3. Écran de confirmation : matrice machines × outils, droits requis, durée estimée, empreinte laissée
+4. **Un clic** : la console prépare, pousse, exécute, suit en direct, rapatrie, vérifie et nettoie
+5. Sortie : un **dossier d'intervention** avec un verdict par machine et par domaine, les points d'attention consolidés, et les rapports détaillés de chaque outil
+
+## 2. La suite : état des lieux et rôle de chaque outil
+
+| Outil | Domaine | Portée | Admin | Distant | Profil « suite » rapide |
+|---|---|---|---|---|---|
+| **Arpent** | Réseau (inventaire, services) | Sous-réseau de la machine qui l'exécute | Non (ARP/Npcap : oui) | Oui, **opt-in** (sonde sur un autre site) | Scan du sous-réseau local, ports courants |
+| **Aplomb** | Sécurité Windows | Machine | Recommandé | Oui | Audit complet (< 1 min) |
+| **Jalon** | Connectivité | Depuis l'exécutant vers des cibles | Non (TCP SYN : oui) | Oui | Passerelle, DNS, cibles métier du profil |
+| **Relevé** | Applicatif | Machine | Recommandé | Oui | Snapshot ; diff entre deux machines |
+| **Cadastre** | Stockage | Volumes de la machine | Oui (MFT) | Oui, **résumé seulement** | Scan sans nettoyage, top consommateurs, fantômes |
+| **Rodage** | Matériel | Machine | Selon test | `info` oui ; **stress jamais à distance** | Inventaire matériel + état (températures, throttling) sans charge |
+| **Tamis** | Trafic | Machine | Oui | Oui, durée bornée | Capture PktMon de 5 min, alertes |
+| **Scellé** | Forensic | Machine | Oui | Oui, avec avertissement d'empreinte | Collecte volatile + timeline 48 h |
+| **Trousseau** | Active Directory | Domaine | Non (compte standard) | Exécuté une fois par domaine | Cartographie et chemins d'élévation |
+
+### Prérequis d'harmonisation constatés (audit des notes du 30/11)
+La suite ne peut s'appuyer que sur des outils au contrat homogène. Écarts relevés :
+- **Jalon** : la PR #1 (socle commun : `jalon-data/`, code de sortie 3, `--format`, sous-commandes) **n'est pas fusionnée** ; cache WebView2 dans `%LOCALAPPDATA%` au lieu de l'exe
+- **Cadastre** : journal dans `%ProgramData%\Cadastre\journal\` (contredit « rien en dehors du dossier de l'exe »)
+- **Rodage, Relevé, Tamis** : pas de CI ni de workflow de release ; Relevé a un binaire ARM64 versionné à la racine
+- Injection de version, nommage des archives de release et dossiers de données différents d'un outil à l'autre
+- Module i18n copié entre dépôts (« module partagé reste à faire » dans Jalon)
+
+→ Jalon 0 du § 9 : remise à niveau avant toute intégration.
+
+## 3. Contrat de suite (v1)
+
+Chaque outil implémente une sous-commande `suite`, fournie par le module partagé `maxb1906/socle/suite` (types, sérialisation, tests de conformité). C'est la seule surface que la console connaît.
+
+### 3.1 `<outil> suite info --json`
+Manifeste de capacités, sans effet de bord :
+```json
+{
+  "contract": "1",
+  "tool": "aplomb", "version": "1.2.0", "arch": "amd64",
+  "domain": "securite-windows",
+  "scope": "machine",            // machine | reseau | domaine | connectivite
+  "profiles": [
+    {"id": "rapide", "admin": "recommended", "remote": true,
+     "duration_s": 60, "params": {}}
+  ],
+  "outputs": ["html", "md", "json"]
+}
+```
+
+### 3.2 `<outil> suite run`
+```
+<outil> suite run --profile <id> --out <dossier> --data <dossier>
+                  --lang fr|en --report-lang fr|en
+                  [--params params.json] [--deadline 600s] --events ndjson
+```
+Règles impératives en mode suite :
+- **Jamais d'interface** (ni fenêtre Wails, ni TUI, ni navigateur), jamais de question interactive
+- Événements NDJSON sur la sortie standard : `start`, `phase`, `progress` (0-100), `log`, `finding`, `end` — même idée que `rodage-cli --json`
+- Tout ce qui est produit va dans `--out` ; rien ailleurs (sauf ce que l'outil documente, ex. historique dans `--data`)
+- Respect de `--deadline` : arrêt propre et résultat partiel
+- Codes de sortie (alignés sur Jalon) : **0** OK, **1** avertissements, **2** problèmes critiques, **3** erreur d'utilisation ou d'exécution, **4** interrompu (délai ou annulation)
+
+### 3.3 `result.json` (enveloppe commune, écrite dans `--out`)
+```json
+{
+  "contract": "1", "tool": "aplomb", "version": "1.2.0", "run_id": "…",
+  "host": {"name": "PC-ACCUEIL", "os": "Windows 11 24H2", "arch": "amd64", "domain": "…"},
+  "started": "…", "ended": "…",
+  "status": "warn",                 // ok | warn | fail | partial | error
+  "score": 72,                      // optionnel
+  "summary": {"fr": "…", "en": "…"},// 3 à 5 lignes, style « résumé ticket »
+  "counts": {"critical": 1, "high": 3, "medium": 7, "low": 4, "info": 12},
+  "findings": [                     // top 20 max, le détail reste dans le rapport natif
+    {"id": "APL-SMB-001", "severity": "critical",
+     "title_key": "…", "params": {…}, "title": {"fr": "…", "en": "…"},
+     "hint": {"fr": "…", "en": "…"}}
+  ],
+  "gaps": [{"reason": "not_admin", "impact": {"fr": "…", "en": "…"}}],
+  "artifacts": [{"path": "rapport.html", "kind": "report", "sha256": "…"}]
+}
+```
+Les points d'attention sont transmis en **identifiant + paramètres** (comme Arpent) **et** en texte FR/EN pré-rendu : la console peut produire la synthèse dans l'une ou l'autre langue sans connaître les catalogues des outils.
+
+### 3.4 Conformité
+`socle/suite/conformance` : kit de tests que chaque dépôt exécute en CI (manifeste valide, NDJSON valide, `result.json` valide contre le schéma, codes de sortie, aucune écriture hors `--out`/`--data`, pas de fenêtre ouverte). Un outil non conforme est grisé dans la console avec la raison.
+
+## 4. Bilans « en un clic » (profils)
+
+Profils en YAML dans `<console>-data/profils/`, modifiables et partageables. Profils livrés :
+
+| Bilan | Outils (ordre) | Cibles typiques | Durée indicative |
+|---|---|---|---|
+| **Bilan poste** | Aplomb → Relevé → Cadastre (résumé) → Rodage `info` → Jalon (passerelle, DNS, sites métier) | 1 à N postes | 3-6 min / poste |
+| **Bilan réseau** | Arpent (sous-réseau) → Jalon multi-cibles | Machine courante ou une sonde par site | 5-15 min |
+| **Bilan domaine** | Trousseau (une fois) → Aplomb sur les contrôleurs de domaine → Arpent | Domaine + DC | 10-20 min |
+| **Incident** | **Scellé en premier** (ordre de volatilité) → Tamis 5 min → Aplomb → Relevé | Machine suspecte | 10-15 min |
+| **Comparaison** | Relevé snapshot sur A et B → diff | Deux machines | 2-4 min |
+| **Matériel / stabilité** | Rodage `info` + stress | **Local uniquement**, confirmation explicite | Selon durée choisie |
+
+Règles d'orchestration :
+- Ordre imposé par le profil quand il compte (Incident : rien ne s'exécute avant Scellé sur la machine)
+- Outils indépendants d'une même machine en série par défaut (ne pas fausser Tamis, Rodage, Jalon) ; machines en parallèle (défaut 8)
+- Outils de portée « domaine » exécutés une seule fois par bilan, depuis la console
+- Un outil en échec n'arrête pas le bilan : statut `error` dans la synthèse, la suite continue
+- Paramètres de profil surchargeables au lancement (cibles Jalon, durée Tamis, sous-réseau Arpent)
+
+## 5. Exécution distante
+
+### 5.1 Sources de cibles
+- Saisie manuelle (noms, IP, plages), fichier texte
+- **Import Arpent** : appareils Windows d'un site (export `.arpent` ou base du site)
+- **Import Trousseau** : ordinateurs du domaine, filtrables par OU
+- Groupes de cibles enregistrés par client / site
+
+### 5.2 Transport
+- **PowerShell Remoting (WinRM)**, piloté par la console : un processus `powershell.exe -NoProfile -NonInteractive` par cible, script embarqué dans la console
+- Pourquoi PowerShell et pas une bibliothèque WinRM Go : authentification **Kerberos de la session courante** (SSO, aucun mot de passe manipulé par la console), chiffrement WinRM natif, comportement identique à ce que l'admin connaît
+- HTTPS (5986) préféré quand disponible ; HTTP (5985) accepté en domaine (trafic chiffré par Kerberos)
+- Identifiants explicites (hors domaine) : demandés à l'utilisateur, gardés **en mémoire uniquement**, jamais écrits ; NTLM seulement après acceptation explicite ; **pas de CredSSP** (aucun double saut nécessaire : les fichiers sont poussés depuis la console)
+
+### 5.3 Déroulé par cible
+1. **Préflight** : résolution, port WinRM ouvert, authentification, droits admin, OS et architecture, espace libre, WebView2 inutile (CLI seule), politiques bloquantes détectables (AppLocker/WDAC en mode application), outils de la suite déjà présents. Chaque échec est expliqué en langage support (« WinRM n'est pas activé sur ce poste : `Enable-PSRemoting` ou GPO »)
+2. **Poussée** : uniquement les exe nécessaires au profil, dans la bonne architecture, vers `C:\ProgramData\<Suite>\run-<id>\` via `Copy-Item -ToSession` ; SHA-256 vérifié à l'arrivée
+3. **Exécution** : `suite run` dans la session, événements NDJSON relayés en direct et préfixés par la machine ; délai par outil + budget global
+4. **Rapatriement** : dossier `--out` copié dans le dossier d'intervention, SHA-256 vérifiés contre `artifacts`
+5. **Nettoyage** : suppression du dossier `run-<id>` (y compris en cas d'échec ou d'annulation) ; option `--keep-remote` réservée au débogage
+6. Fermeture de la session
+
+### 5.4 Cas particuliers
+- **Scellé à distance** : la session WinRM, la copie des exe et le dossier de travail modifient la machine. Écran d'avertissement dédié, et la console transmet sa propre empreinte (logon réseau, fichiers poussés, horodatages) pour qu'elle figure dans `scelle_footprint` et la fiche de scellé
+- **Rodage** : stress interdit à distance (risque d'arrêt d'un serveur de production) ; seul `info` est autorisé
+- **Cadastre** : à distance, résumé uniquement ; le snapshot complet n'est rapatrié que sur demande (taille) ; jamais de nettoyage
+- **Arpent à distance** : scanne le sous-réseau *de la cible* (usage « sonde de site ») ; signalé comme générateur de trafic à l'écran de confirmation
+- **Tamis** : PktMon intégré à Windows, pas de dépendance à Npcap ; durée toujours bornée
+
+## 6. Sécurité et traçabilité
+
+- **Écran de confirmation obligatoire** avant tout lancement distant : machines × outils, droits, durée, empreinte ; rien ne part sans validation
+- **Journal des actions** chaîné (même principe que `journal.jsonl` de Scellé) : qui, quand, depuis où, quelle cible, quel outil et quelle version, empreintes poussées et rapatriées. Joint en annexe du dossier
+- **Référence d'intervention** obligatoire pour un bilan distant : client, mandat / numéro de ticket, technicien. Un audit distant sans mandat n'a pas lieu d'être ; la console le rend visible
+- **Intégrité des outils** : `outils/manifest.json` (version, architecture, SHA-256, version du contrat) vérifié au démarrage et avant chaque poussée ; un exe modifié est refusé
+- Aucune donnée envoyée ailleurs que dans le dossier d'intervention ; aucun accès réseau de la console hors cibles (vérification de mises à jour : bouton explicite, `SHA256SUMS` contrôlés)
+- Dossier exportable en zip, chiffrement **age** optionnel (brique reprise de Scellé)
+
+## 7. Interfaces et sorties
+
+### 7.1 Fenêtre (Wails)
+Écrans :
+- **Accueil** : tuiles de bilans, dernières interventions, état de la suite (outils présents, versions, conformité)
+- **Cibles** : cette machine, groupes, imports Arpent / Trousseau, préflight à la demande
+- **Lancement** : matrice machines × outils qui se remplit en direct (statut, progression, journal), annulation par machine ou globale
+- **Résultats** : feux par machine et par domaine, points d'attention consolidés, ouverture des rapports natifs
+- **Dossiers** : historique par client / site / machine, réouverture, export
+- **Outils** : versions, conformité au contrat, lancement de l'interface native d'un outil (raccourci « ouvrir Aplomb »)
+- **Réglages** : `config.yaml` commun (technicien, émetteur, langue), profils, parallélisme, délais
+
+### 7.2 CLI
+```
+<console> run --profile bilan-poste --target local
+<console> run --profile bilan-poste --target PC-01,PC-02 | -f cibles.txt
+<console> preflight --target …      <console> tools [--verify]
+<console> profiles                  <console> dossiers [ouvrir|exporter]
+<console> version
+```
+Mêmes codes de sortie que le contrat (0 à 4), calculés sur le pire résultat du bilan.
+
+### 7.3 Dossier d'intervention
+```
+<console>-data/dossiers/<client>/<site>/<AAAA-MM-JJ_HHMM>_<profil>/
+  synthese.html  synthese.pdf  synthese.md  ticket.txt
+  machines/<MACHINE>/<outil>/result.json + rapports natifs
+  domaine/trousseau/…
+  annexes/journal.jsonl  empreintes.txt  preflight.json
+  intervention.json      (référence, technicien, profil, cibles, versions)
+```
+Contenu de la synthèse :
+- Page de garde à la forme commune (bloc `issuer` : technicien, société, logo, couleur, mentions)
+- **Verdict global** puis tableau machines × domaines (Sécurité Windows, Réseau, Connectivité, Applicatif, Stockage, Matériel, Trafic, Forensic, AD) en feux
+- **Top 10 des points d'attention** tous outils confondus, triés par sévérité, avec la machine et le lien vers le rapport détaillé
+- Résumés de chaque outil (champ `summary`)
+- Lacunes : ce qui n'a pas pu être vérifié et pourquoi (`gaps`, préflight en échec)
+- Annexes : journal des actions, empreintes SHA-256
+- `ticket.txt` : 10 lignes maximum, à coller dans un ticket
+- PDF par navigateur sans tête avec profil jetable (méthode d'Arpent)
+
+## 8. Architecture technique
+
+### 8.1 Disposition portable (clé USB ou dossier)
+```
+<Suite>/
+  <console>.exe
+  outils/
+    manifest.json
+    amd64/arpent.exe aplomb.exe jalon.exe releve.exe cadastre.exe rodage-cli.exe tamis.exe scelle.exe trousseau.exe
+    arm64/…
+  <console>-data/
+    config.yaml        (forme commune, répercutée dans le config.yaml de chaque outil)
+    profils/*.yaml
+    outils/<outil>/    (--data de chaque outil : historique Jalon, bases de sites Arpent…)
+    dossiers/
+    journal/
+    webview2/
+```
+Les outils restent utilisables seuls depuis `outils/` ; la console leur passe toujours `--data <console>-data/outils/<outil>` pour que tout reste dans un seul dossier.
+
+### 8.2 Briques
+| Besoin | Brique |
+|---|---|
+| Contrat, i18n, config commune, journal chaîné | module `maxb1906/socle` (nouveau, versionné, importé par tous les outils) |
+| Orchestration | Ordonnanceur maison : graphe d'étapes par machine, pool de machines, `context` avec délais |
+| Exécution locale | `os/exec`, lecture NDJSON ligne à ligne |
+| Exécution distante | `powershell.exe` enfant + script embarqué (`embed`), sortie NDJSON préfixée |
+| Synthèse | `html/template`, palette commune (bloc `:root` partagé) ; PDF via navigateur sans tête |
+| Archive chiffrée | `filippo.io/age` (comme Scellé) |
+| Fenêtre | Wails v2.17.1 + `go-webview2` ; Svelte 5 + Vite + TypeScript |
+| Ressources de l'exe | `tools/winres` (icône, manifeste `asInvoker`, version) |
+
+### 8.3 Arborescence indicative
+```
+cmd/<console>/          point d'entrée : fenêtre sans argument, sinon CLI
+internal/catalog/       découverte des outils, manifest.json, vérification SHA-256, conformité
+internal/profile/       chargement et validation des profils YAML
+internal/target/        cibles, groupes, imports Arpent / Trousseau
+internal/orchestrator/  plan d'exécution, pool, événements unifiés
+internal/runner/local/  exécution locale
+internal/runner/remote/ préflight, poussée, exécution, rapatriement, nettoyage (scripts PS embarqués)
+internal/dossier/       agrégation, synthèse HTML/MD/PDF, ticket, export zip/age
+internal/audit/         journal des actions (via socle)
+internal/gui/           objet lié au frontend (testable sous Linux ; seul run_windows.go importe Wails)
+frontend/               Svelte 5
+assets/                 profils par défaut, modèles, i18n
+```
+
+## 9. Jalons de développement
+0. [ ] **Remise à niveau de la suite** : fusion de la PR #1 de Jalon, journal de Cadastre ramené à côté de l'exe, CI + release GoReleaser pour Rodage, Relevé et Tamis, nettoyage du binaire versionné de Relevé, conventions de version et d'archives communes
+1. [ ] Module `maxb1906/socle` : contrat `suite` (types, NDJSON, `result.json`, schéma), i18n, config commune, journal chaîné, kit de conformité
+2. [ ] Sous-commande `suite` dans chaque outil, dans l'ordre : Aplomb, Jalon, Relevé, Cadastre, Arpent, Rodage, Tamis, Scellé, Trousseau (dès qu'il existe) ; conformité en CI
+3. [ ] Console : squelette CLI + catalogue d'outils + vérification d'intégrité
+4. [ ] Profils YAML + orchestrateur + exécution locale + événements live
+5. [ ] Dossier d'intervention : agrégation, synthèse HTML/MD, ticket, PDF, export zip/age
+6. [ ] Exécution distante : préflight, poussée, exécution, rapatriement, nettoyage, parallélisme, annulation
+7. [ ] Sources de cibles : manuel, fichier, import Arpent, import Trousseau, groupes
+8. [ ] Écran de confirmation, référence d'intervention, journal des actions
+9. [ ] Fenêtre Wails (tous les écrans du § 7.1)
+10. [ ] i18n FR/EN complète, builds amd64/arm64, bundle de release de la suite (console + outils épinglés + `manifest.json`), README FR/EN
+11. [ ] **Lab Windows** de validation : domaine AD (1 DC 2022), 2 postes Windows 11, 1 serveur 2016 sans WebView2, 1 poste hors domaine ; WinRM activé par GPO ; tests distants de bout en bout
+12. [ ] Signature de code SignPath de la console **et** des outils (prérequis réel du distant, voir § 10)
+
+## 10. Risques
+- **EDR et antivirus** : pousser des exe non signés par WinRM puis les exécuter ressemble trait pour trait à un mouvement latéral. Sans signature, blocage ou alerte quasi certains en entreprise → la signature (jalon 12) conditionne l'usage distant réel ; d'ici là, usage en lab et chez des clients prévenus. Dossier de travail fixe et documenté pour faciliter les exclusions
+- **WinRM désactivé** sur la plupart des postes clients (activé par défaut sur les serveurs seulement) → préflight explicite, doc d'activation par GPO, pas d'activation par la console
+- **Hétérogénéité des outils** : maturités différentes (CI absente, PR non fusionnée) → jalon 0 et conformité bloquante
+- **Contrat qui évolue** : versionné (`contract: "1"`), la console accepte une plage de versions et grise les outils hors plage
+- **Empreinte forensic** du mode distant sur Scellé → avertissement et traçabilité dans la fiche de scellé ; recommandation de collecte locale quand c'est possible
+- **Charge sur la production** : Arpent, Tamis, Rodage génèrent du trafic ou de la charge → profils prudents par défaut, stress interdit à distance, parallélisme limité
+- **Volume** : rapatrier des snapshots Cadastre ou des captures Tamis de 50 postes → résumés par défaut, artefacts lourds sur demande
+- **Cadre légal** : audit distant = mandat nécessaire → référence d'intervention obligatoire, journal joint au dossier
+- **Tests** : la devbox est Linux ARM64 → logique (orchestrateur, agrégation, synthèse) testée sous Linux avec des `result.json` de fixtures ; distant testé uniquement en lab Windows et en CI Windows (exécution locale du profil Bilan poste)
+- Taille du bundle (9 outils × 2 architectures) : ~250-350 Mo, acceptable sur clé ; seuls les exe utiles sont poussés
+
+## 11. Nom
+Toute la suite file la métaphore de l'arpentage (Arpent, Jalon, Cadastre, Aplomb, Relevé…). La console est celle qui manie tous ces instruments :
+- **Géomètre** (proposition) : le géomètre-expert utilise jalons, aplomb et relevés pour établir le cadastre ; c'est littéralement le rôle de la console. Commande `geometre`, sans accent dans le binaire
+- Alternatives : **Théodolite** (l'instrument central du géomètre), **Borne** (point de référence), **Mire**
+- Nom de la suite elle-même (README, page GitHub) : à décider en même temps (« Suite Géomètre » ou un nom d'organisation)
+
+## Journal des décisions
+
+- **2026-11-30** — Cadrage (§ 0 à 11) : console séparée pilotant les outils via un contrat commun `suite` (module partagé `maxb1906/socle`), exécution locale et distante dès la v1 par PowerShell Remoting (Kerberos de la session, pas de CredSSP, pas d'agent ni de service), dossier d'intervention consolidé (HTML, PDF, ticket, annexes), profils de bilans en YAML, fenêtre Wails + CLI, Windows amd64/arm64, Go, GPL-3.0, FR + EN, lecture seule. Nom à confirmer (proposition Géomètre). Jalon 0 de remise à niveau des outils ajouté suite à l'audit des notes (PR #1 de Jalon non fusionnée, journal de Cadastre hors du dossier de l'exe, absence de CI pour Rodage, Relevé, Tamis).
