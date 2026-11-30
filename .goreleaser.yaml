@@ -44,6 +44,6 @@ release:
   prerelease: auto
   name_template: "Géomètre {{ .Version }}"
   footer: |
-    **Suite complète (recommandé)** : `geometre-suite_{{ .Version }}_windows_amd64.zip` (ou `windows_arm64`) contient la console, les outils épinglés des deux architectures et `outils/manifest.json`. Décompressez-le sur une clé USB et double-cliquez sur `geometre.exe`.
-    `geometre_{{ .Version }}_windows_<arch>.zip` ne contient que la console.
+    **À télécharger : la suite complète.** : `geometre-suite_{{ .Version }}_windows_amd64.zip` (ou `windows_arm64`) contient la console, les outils épinglés des deux architectures et `outils/manifest.json`. Décompressez-le sur une clé USB et double-cliquez sur `geometre.exe`.
+    `geometre_{{ .Version }}_windows_<arch>.zip` ne contient **que la console, sans les outils** (mise à jour d'une suite existante) : seule, tous les bilans y sont grisés.
     Les exécutables ne sont pas encore signés : SmartScreen peut afficher un avertissement, et un EDR peut bloquer l'exécution distante (voir le README). Vérifiez l'intégrité avec `SHA256SUMS` et `SHA256SUMS-suite`.

@@ -14,7 +14,9 @@
 
 1. Download `geometre-suite_<version>_windows_amd64.zip` (or `windows_arm64`) from the [releases](https://github.com/maxb1906/geometre/releases) and check it against `SHA256SUMS-suite`.
 2. Unzip it on a USB key or in a folder: `geometre.exe`, `outils/` (the pinned tools for both architectures and their `manifest.json`); `geometre-data/` is created next to it.
-3. Double-click `geometre.exe`: pick an assessment, the targets, review the confirmation screen, run.
+3. Double-click `geometre.exe` **in the extracted folder** (not from the zip opened in Explorer, which only extracts the exe): pick an assessment, the targets, review the confirmation screen, run.
+
+> `geometre_<version>_windows_<arch>.zip` contains **the console only**, without the tools: every assessment is greyed out. The **Tools** screen (or `geometre tools --verify`) tells, for each tool, whether it is missing, modified or blocked by Windows (Smart App Control, SmartScreen, antivirus).
 
 > **Unsigned executables** (SignPath signing in progress, see [docs/SIGNPATH.md](docs/SIGNPATH.md)): SmartScreen may warn ("More info" → "Run anyway"). Above all, **pushing unsigned executables over WinRM looks like lateral movement**: an antivirus or EDR may block or alert. Reserve remote mode for the lab and informed customers, with a documented exclusion for `C:\ProgramData\Geometre\`.
 

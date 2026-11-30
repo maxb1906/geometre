@@ -13,6 +13,7 @@ import (
 
 	"github.com/maxb1906/socle/suite"
 
+	"github.com/maxb1906/geometre/internal/bilan"
 	"github.com/maxb1906/geometre/internal/catalog"
 	"github.com/maxb1906/geometre/internal/orchestrator"
 	"github.com/maxb1906/geometre/internal/profile"
@@ -56,7 +57,7 @@ func cmdProfiles(e *env, args []string) int {
 		}
 		fmt.Fprintf(e.stdout, "%-14s %s\n", "", strings.Join(steps, " → "))
 		for _, is := range p.Validate(cat, false) {
-			fmt.Fprintf(e.stdout, "%-14s ! %s\n", "", e.T(is.Key, "tool", is.Tool, "detail", is.Detail))
+			fmt.Fprintf(e.stdout, "%-14s ! %s\n", "", bilan.IssueText(e.tr, is))
 		}
 		fmt.Fprintln(e.stdout)
 	}

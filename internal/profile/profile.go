@@ -252,6 +252,10 @@ type Issue struct {
 	Tool   string `json:"tool"`
 	Key    string `json:"key"` // clé de traduction (profile.issue.*)
 	Detail string `json:"detail,omitempty"`
+	// State et Reason : état de l'outil dans le catalogue (catalog.state.*)
+	// et raison (catalog.reason.*), pour expliquer une étape grisée.
+	State  string `json:"state,omitempty"`
+	Reason string `json:"reason,omitempty"`
 	// Blocking : l'étape ne peut pas s'exécuter (outil absent, profil inconnu,
 	// distant interdit) ; sinon simple avertissement.
 	Blocking bool `json:"blocking"`
@@ -264,7 +268,17 @@ func (p *Profile) Validate(cat *catalog.Catalog, remote bool) []Issue {
 	for i, s := range p.Steps {
 		m := cat.ToolManifest(s.Tool)
 		if m == nil {
-			out = append(out, Issue{Step: i, Tool: s.Tool, Key: "profile.issue.tool_unavailable", Blocking: true})
+			is := Issue{Step: i, Tool: s.Tool, Key: "profile.issue.tool_unavailable", Blocking: true, State: string(catalog.StateMissing)}
+			// Raison du premier exe de l'outil trouvé dans le catalogue.
+			for _, st := range cat.Status {
+				if st.Tool == s.Tool {
+					is.State, is.Reason, is.Detail = string(st.State), st.Reason, st.Detail
+					if !st.State.Usable() {
+						break
+					}
+				}
+			}
+			out = append(out, is)
 			continue
 		}
 		tp := m.Profile(s.Profile)

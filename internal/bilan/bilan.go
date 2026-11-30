@@ -20,6 +20,7 @@ import (
 	"github.com/maxb1906/geometre/internal/audit"
 	"github.com/maxb1906/geometre/internal/catalog"
 	"github.com/maxb1906/geometre/internal/config"
+	"github.com/maxb1906/geometre/internal/i18n"
 	"github.com/maxb1906/geometre/internal/orchestrator"
 	"github.com/maxb1906/geometre/internal/paths"
 	"github.com/maxb1906/geometre/internal/profile"
@@ -130,6 +131,10 @@ func Prepare(d Deps, r Request) (*Prepared, error) {
 	c := Confirmation{Profile: p.ID, Label: p.Label, Remote: remote, NeedsReference: remote > 0,
 		NeedsExplicit: p.Confirm || (p.Forensic && remote > 0)}
 	c.Issues = p.Validate(d.Catalog, remote > 0)
+	if d.Catalog.Manifest == nil {
+		// Aucun outil : archive « console seule », exe lancé depuis le zip…
+		c.Blocking = append(c.Blocking, "confirm.block.no_tools:"+d.Catalog.Dir)
+	}
 	if p.Targets.Exact > 0 && len(r.Targets) != p.Targets.Exact {
 		c.Blocking = append(c.Blocking, fmt.Sprintf("confirm.block.exact:%d", p.Targets.Exact))
 	}
@@ -359,4 +364,26 @@ func usesTool(p *profile.Profile, tool string) bool {
 		}
 	}
 	return false
+}
+
+// IssueText rend un problème de profil lisible, avec l'état et la raison de
+// l'outil dans le catalogue (ex. « aplomb : étape grisée — absent : fichier
+// absent du dossier outils »).
+func IssueText(tr *i18n.Translator, is profile.Issue) string {
+	detail := is.Detail
+	if is.Key == "profile.issue.tool_unavailable" {
+		detail = tr.T("catalog.state." + firstNonEmpty(is.State, "missing"))
+		if is.Reason != "" {
+			detail += " : " + tr.T(is.Reason, "detail", is.Detail)
+		} else if is.State == "" || is.State == "missing" {
+			detail += " : " + tr.T("catalog.reason.not_found")
+		}
+	}
+	return tr.T(is.Key, "tool", is.Tool, "detail", detail)
+}
+
+// BlockingText rend un blocage (« clé:valeur »).
+func BlockingText(tr *i18n.Translator, b string) string {
+	k, n, _ := strings.Cut(b, ":")
+	return tr.T(k, "n", n)
 }

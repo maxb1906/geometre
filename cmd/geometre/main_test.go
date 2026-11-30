@@ -179,3 +179,24 @@ func dossierList(t *testing.T, data string) []string {
 	})
 	return out
 }
+
+// Archive « console seule » (aucun dossier outils) : le blocage explique quoi télécharger.
+func TestRunWithoutTools(t *testing.T) {
+	c, _, errs := cli(t, t.TempDir(), "run", "--profile", "bilan-poste", "--yes")
+	if c != 3 || !strings.Contains(errs, "geometre-suite_") || !strings.Contains(errs, "aplomb : étape grisée — absent : exécutable introuvable") {
+		t.Fatalf("%d\n%s", c, errs)
+	}
+}
+
+// Outil modifié : la raison précise est affichée.
+func TestRunModifiedTool(t *testing.T) {
+	dir := testkit.Suite(t)
+	matches, _ := filepath.Glob(filepath.Join(dir, "*", "releve*"))
+	f, _ := os.OpenFile(matches[0], os.O_APPEND|os.O_WRONLY, 0)
+	f.Write([]byte("x"))
+	f.Close()
+	_, _, errs := cli(t, dir, "run", "--profile", "bilan-poste", "--yes", "--no-pdf")
+	if !strings.Contains(errs, "releve : étape grisée — MODIFIÉ — refusé : empreinte SHA-256 différente") {
+		t.Fatalf("%s", errs)
+	}
+}

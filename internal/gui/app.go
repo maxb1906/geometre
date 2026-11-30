@@ -437,14 +437,13 @@ func (a *App) Prepare(r Request) (*Prepared, error) {
 	tr := i18n.T(a.lang)
 	out := &Prepared{Confirmation: prep.Confirmation, Blocked: prep.Blocked()}
 	for _, is := range prep.Confirmation.Issues {
-		out.Texts = append(out.Texts, "! "+tr.T(is.Key, "tool", is.Tool, "detail", is.Detail))
+		out.Texts = append(out.Texts, "! "+bilan.IssueText(tr, is))
 	}
 	for _, k := range prep.Confirmation.Warnings {
 		out.Texts = append(out.Texts, "! "+tr.T(k))
 	}
 	for _, b := range prep.Confirmation.Blocking {
-		k, n, _ := strings.Cut(b, ":")
-		out.Texts = append(out.Texts, "✗ "+tr.T(k, "n", n))
+		out.Texts = append(out.Texts, "✗ "+bilan.BlockingText(tr, b))
 	}
 	return out, nil
 }

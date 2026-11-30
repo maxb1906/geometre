@@ -187,11 +187,10 @@ func (e *env) printConfirmation(prep *bilan.Prepared) {
 		fmt.Fprintln(w, "  ! "+e.T(k))
 	}
 	for _, is := range c.Issues {
-		fmt.Fprintln(w, "  ! "+e.T(is.Key, "tool", is.Tool, "detail", is.Detail))
+		fmt.Fprintln(w, "  ! "+bilan.IssueText(e.tr, is))
 	}
 	for _, b := range c.Blocking {
-		key, n, _ := strings.Cut(b, ":")
-		fmt.Fprintln(w, "  ✗ "+e.T(key, "n", n))
+		fmt.Fprintln(w, "  ✗ "+bilan.BlockingText(e.tr, b))
 	}
 	if c.NeedsReference {
 		r := prep.Request.Reference

@@ -80,8 +80,10 @@ func exeDir() string {
 		exe = r
 	}
 	dir := filepath.Dir(exe)
-	// « go run » et « go test » : binaire temporaire, on prend le dossier courant.
-	if strings.HasPrefix(dir, os.TempDir()) {
+	// « go run » et « go test » : binaire dans le cache de build, on prend le
+	// dossier courant. Ailleurs (y compris un dossier temporaire), toujours le
+	// dossier de l'exe : outils/ et geometre-data/ sont à côté.
+	if strings.Contains(filepath.ToSlash(dir), "/go-build") || strings.HasSuffix(filepath.Base(exe), ".test") || strings.HasSuffix(filepath.Base(exe), ".test.exe") {
 		if wd, err := os.Getwd(); err == nil {
 			return wd
 		}

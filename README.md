@@ -14,7 +14,9 @@
 
 1. Téléchargez `geometre-suite_<version>_windows_amd64.zip` (ou `windows_arm64`) depuis les [releases](https://github.com/maxb1906/geometre/releases) et vérifiez-le avec `SHA256SUMS-suite`.
 2. Décompressez-le sur une clé USB ou dans un dossier : `geometre.exe`, `outils/` (les outils épinglés des deux architectures et leur `manifest.json`), et `geometre-data/` sera créé à côté.
-3. Double-cliquez sur `geometre.exe` : choisissez un bilan, les cibles, vérifiez l'écran de confirmation, lancez.
+3. Double-cliquez sur `geometre.exe` **dans le dossier décompressé** (pas depuis le zip ouvert dans l'Explorateur, qui n'extrait que l'exe) : choisissez un bilan, les cibles, vérifiez l'écran de confirmation, lancez.
+
+> `geometre_<version>_windows_<arch>.zip` ne contient **que la console**, sans les outils : tous les bilans y sont grisés. L'écran **Outils** (ou `geometre tools --verify`) indique pour chaque outil s'il est absent, modifié ou bloqué par Windows (Contrôle intelligent des applications, SmartScreen, antivirus).
 
 > **Exécutables non signés** (signature SignPath en cours, voir [docs/SIGNPATH.md](docs/SIGNPATH.md)) : SmartScreen peut afficher un avertissement (« Informations complémentaires » → « Exécuter quand même »). Surtout, **pousser des exe non signés par WinRM ressemble à un mouvement latéral** : un antivirus ou un EDR peut bloquer ou alerter. Réservez le mode distant au lab et aux clients prévenus, avec une exclusion documentée sur `C:\ProgramData\Geometre\`.
 
