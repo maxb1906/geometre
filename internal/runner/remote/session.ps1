@@ -1,4 +1,4 @@
-# Géomètre — session distante d'une cible (PowerShell Remoting / WinRM).
+# Géomètre - session distante d'une cible (PowerShell Remoting / WinRM).
 #
 # Lancé par la console : un processus powershell.exe par cible. Le script
 # lit des commandes JSON sur l'entrée standard, une par ligne, et répond par
@@ -31,6 +31,13 @@ $ProgressPreference = 'SilentlyContinue'
 $script:Session = $null
 $script:Cred = $null
 $script:RunDir = Join-Path $RemoteRoot ('run-' + $RunId)
+
+# Trace de diagnostic sur la sortie d'erreur (conservée par la console dans
+# geometre-data/travail/session-<cible>.log) : étapes et durées, jamais de secret.
+function Trace([string]$msg) {
+    [Console]::Error.WriteLine((Get-Date).ToUniversalTime().ToString('HH:mm:ss.fff') + ' ' + $msg)
+    [Console]::Error.Flush()
+}
 
 function Send([string]$op, $data) {
     if ($null -eq $data) { $data = @{} }
@@ -179,7 +186,7 @@ function Invoke-Preflight {
             [void]$checks.Add(@{ id = 'admin'; ok = $true; warn = $true; key = 'preflight.admin.no'; detail = [string]$info.User })
         }
         if ($r['arch'] -eq 'amd64' -or $r['arch'] -eq 'arm64') {
-            [void]$checks.Add(@{ id = 'arch'; ok = $true; key = 'preflight.arch.ok'; detail = ($r['os'] + ' — ' + $r['arch']) })
+            [void]$checks.Add(@{ id = 'arch'; ok = $true; key = 'preflight.arch.ok'; detail = ($r['os'] + ' - ' + $r['arch']) })
         } else {
             [void]$checks.Add(@{ id = 'arch'; ok = $false; key = 'preflight.arch.unsupported'; detail = $r['arch'] })
         }
@@ -202,6 +209,7 @@ function Invoke-Preflight {
 }
 
 function Invoke-Push($cmd) {
+    Trace ('push ' + $cmd.dst)
     try {
         Invoke-Command -Session $script:Session -ArgumentList $script:RunDir -ScriptBlock {
             param($dir)
@@ -211,6 +219,7 @@ function Invoke-Push($cmd) {
         }
         $dst = Join-Path $script:RunDir ($cmd.dst -replace '/', '\')
         Copy-Item -LiteralPath $cmd.src -Destination $dst -ToSession $script:Session -Force
+        Trace ('copied ' + $dst)
         $hash = Invoke-Command -Session $script:Session -ArgumentList $dst -ScriptBlock {
             param($p)
             (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -245,6 +254,7 @@ function Invoke-Run($cmd) {
         }
         $argv += @('--out', $out, '--data', $data)
         Send 'started' @{ ok = $true; out = $out }
+        Trace ('run ' + $exe + ' ' + ($argv -join ' '))
         Invoke-Command -Session $script:Session -ArgumentList $exe, $argv, $out, $data -ScriptBlock {
             param($exe, $argv, $out, $data)
             New-Item -ItemType Directory -Force -Path $out, $data | Out-Null
@@ -252,9 +262,11 @@ function Invoke-Run($cmd) {
             & $exe @argv 2>$null | ForEach-Object { '@@T ' + $_ }
             '@@EXIT ' + $LASTEXITCODE
         } | ForEach-Object {
+            if (([string]$_).StartsWith('@@EXIT')) { Trace ([string]$_) }
             [Console]::Out.WriteLine([string]$_)
             [Console]::Out.Flush()
         }
+        Trace 'run finished'
         Send 'ran' @{ ok = $true }
     } catch {
         Fail 'ran' 'job.err.remote_run' $_.Exception.Message
@@ -262,6 +274,7 @@ function Invoke-Run($cmd) {
 }
 
 function Invoke-Fetch($cmd) {
+    Trace ('fetch ' + $cmd.key)
     try {
         $src = Join-Path $script:RunDir ('out\' + $cmd.key)
         New-Item -ItemType Directory -Force -Path $cmd.dst | Out-Null
@@ -273,6 +286,7 @@ function Invoke-Fetch($cmd) {
 }
 
 function Invoke-Cleanup {
+    Trace 'cleanup'
     $removed = $false
     if ($null -ne $script:Session) {
         if (-not $KeepRemote) {
@@ -335,7 +349,7 @@ while ($true) {
             $cmd = $null
             Send 'cred' @{ ok = $true }
         }
-        'preflight' { Invoke-Preflight }
+        'preflight' { Trace 'preflight'; Invoke-Preflight; Trace 'preflight done' }
         'push' { Invoke-Push $cmd }
         'run' { Invoke-Run $cmd }
         'fetch' { Invoke-Fetch $cmd }

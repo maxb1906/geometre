@@ -249,4 +249,6 @@ jobs:
         if: always()
         with:
           name: dossier-distant
-          path: Geometre/geometre-data/dossiers/
+          path: |
+            Geometre/geometre-data/dossiers/
+            Geometre/geometre-data/travail/*.log

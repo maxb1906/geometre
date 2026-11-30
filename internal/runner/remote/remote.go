@@ -98,10 +98,12 @@ func (r *Runner) scriptPath() (string, error) {
 			return
 		}
 		r.script = filepath.Join(r.Opt.WorkDir, "geometre-session-"+hex.EncodeToString(sum[:4])+".ps1")
-		if b, err := os.ReadFile(r.script); err == nil && bytes.Equal(b, Script) {
+		// BOM UTF-8 : sans lui, Windows PowerShell 5.1 lit le script en ANSI.
+		body := append([]byte("\xef\xbb\xbf"), Script...)
+		if b, err := os.ReadFile(r.script); err == nil && bytes.Equal(b, body) {
 			return
 		}
-		r.err = os.WriteFile(r.script, Script, 0o644)
+		r.err = os.WriteFile(r.script, body, 0o644)
 	})
 	return r.script, r.err
 }
@@ -134,6 +136,7 @@ type session struct {
 	opened time.Time
 	broken bool
 	closed bool
+	trace  io.Closer
 }
 
 // Open lance le processus PowerShell de la cible et fait le préflight.
@@ -184,7 +187,7 @@ func (r *Runner) start(ctx context.Context, m *orchestrator.Machine) (*orchestra
 	s := &session{r: r, m: m, ctrl: make(chan msg, 16), exit: make(chan int, 1), done: make(chan struct{}), pushed: map[string]msg{}, opened: time.Now().UTC()}
 	s.cmd = exec.Command(shell[0], args...)
 	procutil.Hide(s.cmd)
-	s.cmd.Stderr = &s.stderr
+	s.cmd.Stderr = r.traceWriter(m, s)
 	if s.stdin, err = s.cmd.StdinPipe(); err != nil {
 		return nil, nil, err
 	}
@@ -441,6 +444,9 @@ func (s *session) kill() {
 		}
 		_ = s.cmd.Wait()
 	}
+	if s.trace != nil {
+		_ = s.trace.Close()
+	}
 }
 
 // abort arrête les outils restés actifs et nettoie, depuis un nouveau processus.
@@ -519,6 +525,19 @@ func lastLines(s string, n int) string {
 		lines = lines[len(lines)-n:]
 	}
 	return strings.Join(lines, " / ")
+}
+
+// traceWriter ajoute la trace du script (sortie d'erreur) au journal de
+// diagnostic de la cible, dans le dossier de travail de la console.
+func (r *Runner) traceWriter(m *orchestrator.Machine, s *session) io.Writer {
+	name := "session-" + orchestrator.SafeName(m.Target.Host) + ".log"
+	f, err := os.OpenFile(filepath.Join(r.Opt.WorkDir, name), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
+	if err != nil {
+		return &s.stderr
+	}
+	fmt.Fprintf(f, "--- %s %s\n", time.Now().UTC().Format(time.RFC3339), r.Opt.RunID)
+	s.trace = f
+	return io.MultiWriter(&s.stderr, f)
 }
 
 // syncBuffer est un tampon sûr en accès concurrent (stderr du processus).
