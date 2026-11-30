@@ -99,3 +99,26 @@ func TestRunRemoteSimulated(t *testing.T) {
 		t.Errorf("preflight %d :\n%s", c, out)
 	}
 }
+
+func TestTargetsImportAndGroup(t *testing.T) {
+	dir := testkit.Suite(t)
+	data := t.TempDir()
+	run1 := func(args ...string) (int, string) {
+		var out, errb bytes.Buffer
+		c := run(context.Background(), append([]string{"--lang", "fr", "--data", data, "--tools", dir}, args...), strings.NewReader(""), &out, &errb)
+		return c, out.String() + errb.String()
+	}
+	if c, out := run1("targets", "import", "arpent", "../../testdata/imports/arpent-site.json", "--save", "Windows", "--client", "ACME"); c != 0 || !strings.Contains(out, "3 cibles") {
+		t.Fatalf("%d %s", c, out)
+	}
+	if c, out := run1("targets"); c != 0 || !strings.Contains(out, "ACME Siège") {
+		t.Fatalf("%d %s", c, out)
+	}
+	if c, out := run1("targets", "import", "trousseau", "../../testdata/imports/trousseau-export.json", "--ou", "OU=Postes"); c != 0 || !strings.Contains(out, "2 cible(s)") {
+		t.Fatalf("%d %s", c, out)
+	}
+	// Groupe distant : sans exécution distante possible, refusé (référence fournie).
+	if c, out := run1("run", "--profile", "bilan-poste", "--group", "Windows", "--ticket", "T", "--technician", "M", "--yes"); c != 3 || !strings.Contains(out, "PC-ACCUEIL") {
+		t.Fatalf("%d %s", c, out)
+	}
+}

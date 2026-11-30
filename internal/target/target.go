@@ -21,12 +21,12 @@ const (
 // Target est une machine ciblée.
 type Target struct {
 	// Name est le nom affiché et le nom du dossier de la machine.
-	Name string `json:"name"`
+	Name string `json:"name" yaml:"name"`
 	// Host est l'adresse jointe par WinRM (nom DNS ou IP) ; vide pour la machine locale.
-	Host   string `json:"host,omitempty"`
-	Local  bool   `json:"local,omitempty"`
-	Source string `json:"source,omitempty"`
-	Note   string `json:"note,omitempty"` // OU, type d'appareil…
+	Host   string `json:"host,omitempty" yaml:"host,omitempty"`
+	Local  bool   `json:"local,omitempty" yaml:"local,omitempty"`
+	Source string `json:"source,omitempty" yaml:"source,omitempty"`
+	Note   string `json:"note,omitempty" yaml:"note,omitempty"` // OU, type d'appareil…
 }
 
 // LocalName est le mot-clé de la machine courante.

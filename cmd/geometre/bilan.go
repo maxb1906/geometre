@@ -61,12 +61,29 @@ func (e *env) runBilan(o runOptions) int {
 	if p == nil {
 		return e.usageErr("run.unknown_profile", "profile", o.profile)
 	}
-	if o.targets == "" && o.file == "" {
+	if o.targets == "" && o.file == "" && o.group == "" {
 		o.targets = target.LocalName
 	}
 	targets, err := e.resolveTargets(o)
 	if err != nil {
 		return e.usageErr("run.bad_targets", "error", err.Error())
+	}
+	if o.group != "" {
+		gs, err := target.LoadGroups(e.layout.Targets())
+		if err != nil {
+			return e.fail(err)
+		}
+		g := target.FindGroup(gs, o.group, o.ref.Client, o.ref.Site)
+		if g == nil {
+			return e.usageErr("targets.not_found", "name", o.group)
+		}
+		targets = append(targets, g.Targets...)
+		if o.ref.Client == "" {
+			o.ref.Client = g.Client
+		}
+		if o.ref.Site == "" {
+			o.ref.Site = g.Site
+		}
 	}
 	rl := o.reportLang
 	if rl == "" {

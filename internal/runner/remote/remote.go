@@ -116,21 +116,21 @@ type msg struct {
 }
 
 type session struct {
-	r       *Runner
-	m       *orchestrator.Machine
-	cmd     *exec.Cmd
-	stdin   io.WriteCloser
-	ctrl    chan msg
-	exit    chan int
-	done    chan struct{}
-	stderr  bytes.Buffer
-	mu      sync.Mutex
-	onLine  func([]byte)
-	pushed  map[string]msg
-	arch    string
-	opened  time.Time
-	broken  bool
-	closed  bool
+	r      *Runner
+	m      *orchestrator.Machine
+	cmd    *exec.Cmd
+	stdin  io.WriteCloser
+	ctrl   chan msg
+	exit   chan int
+	done   chan struct{}
+	stderr bytes.Buffer
+	mu     sync.Mutex
+	onLine func([]byte)
+	pushed map[string]msg
+	arch   string
+	opened time.Time
+	broken bool
+	closed bool
 }
 
 // Open lance le processus PowerShell de la cible et fait le préflight.

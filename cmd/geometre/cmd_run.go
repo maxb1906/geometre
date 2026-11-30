@@ -65,12 +65,12 @@ func cmdProfiles(e *env, args []string) int {
 
 // runOptions sont les options communes de run et de la fenêtre.
 type runOptions struct {
-	profile, targets, file, reportLang string
-	params                             multi
-	ref                                orchestrator.Reference
-	yes, noPDF, keepRemote, ntlm       bool
-	parallel                           int
-	credential                         string
+	profile, targets, file, group, reportLang string
+	params                                    multi
+	ref                                       orchestrator.Reference
+	yes, noPDF, keepRemote, ntlm              bool
+	parallel                                  int
+	credential                                string
 }
 
 func cmdRun(e *env, args []string) int {
@@ -79,6 +79,7 @@ func cmdRun(e *env, args []string) int {
 	fs.StringVar(&o.profile, "profile", "", "")
 	fs.StringVar(&o.targets, "target", "", "")
 	fs.StringVar(&o.file, "f", "", "")
+	fs.StringVar(&o.group, "group", "", "")
 	fs.Var(&o.params, "param", "")
 	fs.StringVar(&o.ref.Client, "client", "", "")
 	fs.StringVar(&o.ref.Site, "site", "", "")
