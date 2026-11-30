@@ -108,6 +108,9 @@ func main() {
 			stdout, _ := cmd.StdoutPipe()
 			code := 3
 			if err := cmd.Start(); err == nil {
+				// Comme le vrai script (arrêt des outils lancés depuis le dossier
+				// de travail), l'abandon retrouve le processus par ce fichier.
+				_ = os.WriteFile(filepath.Join(run, "pid"), []byte(fmt.Sprint(cmd.Process.Pid)), 0o644)
 				sc := bufio.NewScanner(stdout)
 				for sc.Scan() {
 					fmt.Fprintln(out, "@@T "+sc.Text())
@@ -134,6 +137,17 @@ func main() {
 			}
 			send("fetched", map[string]any{"ok": true})
 		case "cleanup", "abort":
+			if str("op") == "abort" {
+				if b, err := os.ReadFile(filepath.Join(run, "pid")); err == nil {
+					var pid int
+					fmt.Sscan(string(b), &pid)
+					if p, err := os.FindProcess(pid); err == nil {
+						_ = p.Kill()
+						_, _ = p.Wait()
+					}
+					time.Sleep(500 * time.Millisecond)
+				}
+			}
 			if !flags["-KeepRemote"] {
 				_ = os.RemoveAll(run)
 			}
