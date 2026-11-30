@@ -275,6 +275,7 @@
   "preflight.auth.certificate": "WinRM HTTPS certificate not trusted by the console: install the certificate chain or fix the certificate name. ({detail})",
   "preflight.auth.denied": "Access denied: the account is not allowed to connect remotely (member of Administrators or Remote Management Users required). ({detail})",
   "preflight.auth.fail": "Authentication failed: {detail}",
+  "preflight.auth.https_fallback": "WinRM HTTPS (5986) unusable, falling back to HTTP (5985): fix the HTTPS listener certificate, or set https_only to refuse HTTP. ({detail})",
   "preflight.auth.kerberos": "Kerberos impossible (machine outside the domain, IP address instead of the name, or missing SPN): use the machine's DNS name, or an explicit account with --credential and --ntlm (NTLM explicitly accepted). ({detail})",
   "preflight.auth.ok": "Authentication succeeded ({detail}).",
   "preflight.leftovers": "Working folders from previous runs found ({detail}): incomplete cleanup, remove them manually.",

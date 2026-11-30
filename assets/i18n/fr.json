@@ -275,6 +275,7 @@
   "preflight.auth.certificate": "Certificat HTTPS de WinRM non approuvé par la console : installer la chaîne de certificats ou corriger le nom du certificat. ({detail})",
   "preflight.auth.denied": "Accès refusé : le compte n'est pas autorisé à se connecter à distance (membre des Administrateurs ou des Utilisateurs de gestion à distance requis). ({detail})",
   "preflight.auth.fail": "Authentification impossible : {detail}",
+  "preflight.auth.https_fallback": "WinRM HTTPS (5986) inutilisable, repli sur HTTP (5985) : corriger le certificat de l'écouteur HTTPS, ou activer https_only pour refuser HTTP. ({detail})",
   "preflight.auth.kerberos": "Kerberos impossible (poste hors domaine, adresse IP au lieu du nom, ou SPN manquant) : utiliser le nom DNS du poste, ou un compte explicite avec --credential et --ntlm (NTLM accepté explicitement). ({detail})",
   "preflight.auth.ok": "Authentification réussie ({detail}).",
   "preflight.leftovers": "Dossiers de travail d'exécutions précédentes présents ({detail}) : nettoyage incomplet, à supprimer à la main.",

@@ -99,11 +99,22 @@ function Invoke-Preflight {
         return
     }
     # 3. Authentification (Kerberos de la session courante, ou identifiants explicites).
+    #    HTTPS d'abord ; si la session HTTPS échoue (certificat non approuvé…)
+    #    et que HTTP répond, repli sur HTTP (sauf https_only), signalé.
+    $useSSL = $https
     try {
-        $script:Session = New-TargetSession $https
-        $r['transport'] = $(if ($https) { 'https' } else { 'http' })
+        try {
+            $script:Session = New-TargetSession $useSSL
+        } catch {
+            if (-not ($useSSL -and -not $HttpsOnly -and (Test-Port $Computer 5985))) { throw }
+            $httpsError = $_.Exception.Message
+            $useSSL = $false
+            $script:Session = New-TargetSession $false
+            [void]$checks.Add(@{ id = 'https'; ok = $true; warn = $true; key = 'preflight.auth.https_fallback'; detail = $httpsError })
+        }
+        $r['transport'] = $(if ($useSSL) { 'https' } else { 'http' })
         $r['auth'] = $(if ($AllowNTLM) { 'negotiate' } else { 'kerberos' })
-        [void]$checks.Add(@{ id = 'auth'; ok = $true; key = 'preflight.auth.ok'; detail = $r['auth'] })
+        [void]$checks.Add(@{ id = 'auth'; ok = $true; key = 'preflight.auth.ok'; detail = ($r['auth'] + ', ' + $r['transport']) })
     } catch {
         $msg = $_.Exception.Message
         $key = 'preflight.auth.fail'
@@ -291,7 +302,12 @@ function Invoke-Abort {
     try {
         if ($null -eq $script:Session) {
             $ssl = Test-Port $Computer 5986
-            $script:Session = New-TargetSession $ssl
+            try {
+                $script:Session = New-TargetSession $ssl
+            } catch {
+                if (-not ($ssl -and -not $HttpsOnly)) { throw }
+                $script:Session = New-TargetSession $false
+            }
         }
         Invoke-Command -Session $script:Session -ArgumentList $script:RunDir -ScriptBlock {
             param($dir)
