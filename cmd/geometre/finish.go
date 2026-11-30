@@ -10,8 +10,8 @@ import (
 
 // FinishHooks renvoie les étapes de fin d'un bilan, communes à la CLI et à
 // la fenêtre : synthèse, PDF (facultatif ; onPDFErr signale un échec sans
-// bloquer), fermeture du journal, empreintes SHA-256 du dossier.
-func FinishHooks(dataDir, work string, cfg *config.Config, pdf bool, onPDFErr func(error), closeJournal func(*bilan.Outcome)) []func(context.Context, *bilan.Outcome) error {
+// bloquer), puis empreintes SHA-256 du dossier (journal déjà fermé).
+func FinishHooks(dataDir, work string, cfg *config.Config, pdf bool, onPDFErr func(error)) []func(context.Context, *bilan.Outcome) error {
 	return []func(context.Context, *bilan.Outcome) error{
 		func(ctx context.Context, out *bilan.Outcome) error {
 			_, files, err := dossier.Write(dossier.Input{Plan: out.Plan, Started: out.Started, Ended: out.Ended, Interrupted: out.Interrupted,
@@ -31,9 +31,6 @@ func FinishHooks(dataDir, work string, cfg *config.Config, pdf bool, onPDFErr fu
 			return nil
 		},
 		func(ctx context.Context, out *bilan.Outcome) error {
-			if closeJournal != nil {
-				closeJournal(out)
-			}
 			p, err := dossier.WriteHashes(out.Dir)
 			if err == nil {
 				out.Files = append(out.Files, p)

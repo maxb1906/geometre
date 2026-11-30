@@ -99,7 +99,7 @@ func (e *env) runBilan(o runOptions) int {
 			return e.fail(err)
 		}
 	}
-	d, rr := e.deps(o, runID, cred)
+	d, _ := e.deps(o, runID, cred)
 	prep, err := bilan.Prepare(d, bilan.Request{Profile: p, Targets: targets, Reference: o.ref, Lang: e.lang, ReportLang: rl,
 		Overrides: o.params, Parallel: o.parallel, NoPDF: o.noPDF})
 	if err != nil {
@@ -122,7 +122,6 @@ func (e *env) runBilan(o runOptions) int {
 	}
 	pr := &printer{e: e, last: map[string]int{}}
 	orch := e.newOrchestrator(d.Catalog, o.parallel, pr.handle)
-	e.attachAudit(orch, rr, runID)
 	out, err := prep.Execute(e.ctx, d, orch, runID)
 	if err != nil {
 		return e.keyFail(err)

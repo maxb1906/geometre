@@ -77,6 +77,9 @@ type Runner struct {
 	err    error
 }
 
+// SetAudit branche le journal des actions (bilan.AuditSetter).
+func (r *Runner) SetAudit(a orchestrator.Audit) { r.Audit = a }
+
 // DefaultShell renvoie la commande de Windows PowerShell 5.1.
 func DefaultShell() []string {
 	ps := "powershell.exe"

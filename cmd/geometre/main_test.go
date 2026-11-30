@@ -3,6 +3,8 @@ package main
 import (
 	"bytes"
 	"context"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -121,4 +123,59 @@ func TestTargetsImportAndGroup(t *testing.T) {
 	if c, out := run1("run", "--profile", "bilan-poste", "--group", "Windows", "--ticket", "T", "--technician", "M", "--yes"); c != 3 || !strings.Contains(out, "PC-ACCUEIL") {
 		t.Fatalf("%d %s", c, out)
 	}
+}
+
+func TestJournalAndVerify(t *testing.T) {
+	dir := testkit.Suite(t)
+	data := t.TempDir()
+	run1 := func(args ...string) (int, string) {
+		var out, errb bytes.Buffer
+		c := run(context.Background(), append([]string{"--lang", "fr", "--data", data, "--tools", dir}, args...), strings.NewReader(""), &out, &errb)
+		return c, out.String() + errb.String()
+	}
+	t.Setenv("GEOMETRE_PS_SHELL", testkit.FakePS(t))
+	if c, out := run1("run", "--profile", "incident", "--target", "pc-09", "--client", "ACME", "--site", "Agence", "--ticket", "INC-1", "--technician", "Max", "--yes", "--no-pdf"); c != 2 {
+		t.Fatalf("%d %s", c, out)
+	}
+	list := dossierList(t, data)
+	if len(list) != 1 {
+		t.Fatalf("dossiers : %v", list)
+	}
+	j, err := os.ReadFile(filepath.Join(list[0], "annexes", "journal.jsonl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`"action":"confirm"`, `"action":"push"`, `"action":"step_start"`, `"action":"fetch"`, `"action":"session_close"`, `"action":"run_end"`, "INC-1", "Max"} {
+		if !strings.Contains(string(j), want) {
+			t.Errorf("journal : %s absent", want)
+		}
+	}
+	// Clé age de l'intervention (aucun destinataire configuré).
+	if _, err := os.Stat(filepath.Join(list[0], "annexes", "scelle-identite.agekey")); err != nil {
+		t.Error("clé Scellé de l'intervention absente")
+	}
+	rel, _ := filepath.Rel(filepath.Join(data, "dossiers"), list[0])
+	if c, out := run1("dossiers", "verifier", rel); c != 0 || !strings.Contains(out, "intègre") {
+		t.Fatalf("vérification : %d %s", c, out)
+	}
+	// Journal global alimenté.
+	if g, _ := filepath.Glob(filepath.Join(data, "journal", "journal-*.jsonl")); len(g) != 1 {
+		t.Errorf("journal global : %v", g)
+	}
+	// Altération détectée.
+	_ = os.WriteFile(filepath.Join(list[0], "annexes", "journal.jsonl"), []byte(strings.Replace(string(j), "INC-1", "INC-2", 1)), 0o644)
+	if c, _ := run1("dossiers", "verifier", rel); c != 2 {
+		t.Errorf("altération non détectée : %d", c)
+	}
+}
+
+func dossierList(t *testing.T, data string) []string {
+	var out []string
+	filepath.WalkDir(filepath.Join(data, "dossiers"), func(p string, d os.DirEntry, err error) error {
+		if err == nil && d.Name() == "intervention.json" {
+			out = append(out, filepath.Dir(p))
+		}
+		return nil
+	})
+	return out
 }

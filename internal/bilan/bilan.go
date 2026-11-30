@@ -14,8 +14,10 @@ import (
 	"strings"
 	"time"
 
+	sconfig "github.com/maxb1906/socle/config"
 	"github.com/maxb1906/socle/suite"
 
+	"github.com/maxb1906/geometre/internal/audit"
 	"github.com/maxb1906/geometre/internal/catalog"
 	"github.com/maxb1906/geometre/internal/config"
 	"github.com/maxb1906/geometre/internal/orchestrator"
@@ -35,6 +37,12 @@ type Deps struct {
 	Remote orchestrator.Runner
 	// Hooks de fin d'exécution (synthèse, PDF), appelés dans l'ordre.
 	Finish []func(ctx context.Context, o *Outcome) error
+}
+
+// AuditSetter est implémenté par les runners qui consignent leurs actions
+// (poussées et rapatriements à distance).
+type AuditSetter interface {
+	SetAudit(orchestrator.Audit)
 }
 
 // Request est une demande de bilan.
@@ -295,9 +303,37 @@ func (p *Prepared) Execute(ctx context.Context, d Deps, orch *orchestrator.Orche
 		orch.Parallel = p.Request.Parallel
 	}
 	orch.Local, orch.Remote = d.Local, d.Remote
+	// config.yaml commun répercuté dans la configuration de chaque outil
+	// exécuté localement (technicien, langues, émetteur).
+	for _, st := range p.Profile.Steps {
+		_ = sconfig.Propagate(d.Config.Common, d.Layout.Data, d.Layout.ToolData(st.Tool))
+	}
+	// Journal des actions chaîné : dossier et geometre-data/journal.
+	tech := p.Request.Reference.Technician
+	if tech == "" {
+		tech = d.Config.Technician
+	}
+	logger, err := audit.Open(filepath.Join(dir, "annexes", "journal.jsonl"), d.Layout.Journal(), tech, runID)
+	if err != nil {
+		return nil, err
+	}
+	orch.Audit = logger.Func()
+	if s, ok := d.Remote.(AuditSetter); ok {
+		s.SetAudit(orch.Audit)
+	}
+	var names []string
+	for _, t := range targets {
+		names = append(names, t.Name+"="+firstNonEmpty(t.Host, "local"))
+	}
+	c := p.Confirmation
+	logger.Log("confirm", nil, nil, "accepted", map[string]string{"profile": p.Profile.ID, "targets": strings.Join(names, ", "),
+		"client": p.Request.Reference.Client, "site": p.Request.Reference.Site, "ticket": p.Request.Reference.Ticket,
+		"steps": strings.Join(c.Steps, " → "), "warnings": strings.Join(c.Warnings, ", "), "console_version": d.Version})
 	out.Interrupted = orch.Run(ctx, pl)
 	out.Ended = time.Now().UTC()
 	out.ExitCode = pl.ExitCode(out.Interrupted)
+	logger.Log("run_end", nil, nil, string(pl.Worst()), map[string]string{"interrupted": fmt.Sprint(out.Interrupted), "exit": fmt.Sprint(out.ExitCode)})
+	logger.Close()
 	for _, f := range d.Finish {
 		if err := f(context.Background(), out); err != nil {
 			out.Errors = append(out.Errors, err.Error())
@@ -305,6 +341,15 @@ func (p *Prepared) Execute(ctx context.Context, d Deps, orch *orchestrator.Orche
 	}
 	sort.Strings(out.Files)
 	return out, nil
+}
+
+func firstNonEmpty(a ...string) string {
+	for _, s := range a {
+		if s != "" {
+			return s
+		}
+	}
+	return ""
 }
 
 func usesTool(p *profile.Profile, tool string) bool {
