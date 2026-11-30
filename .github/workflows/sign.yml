@@ -1,0 +1,89 @@
+# Signature des exécutables Windows par SignPath Foundation (jalon 12) : la
+# console ET les outils du bundle de la suite. Prérequis réel de l'usage
+# distant (un exe non signé poussé par WinRM ressemble à un mouvement latéral).
+# Inactif tant que la variable de dépôt SIGNPATH_ORGANIZATION_ID n'est pas
+# définie (Settings → Secrets and variables → Actions) : voir docs/SIGNPATH.md.
+name: Sign
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag de la release à signer (ex. v1.0.0)"
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  sign:
+    if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+    runs-on: ubuntu-latest
+    strategy:
+      max-parallel: 1
+      matrix:
+        arch: [amd64, arm64]
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Télécharger les archives non signées
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "*windows_${{ matrix.arch }}.zip" --pattern 'SHA256SUMS*' --dir release
+          mkdir console suite
+          unzip -q release/geometre_*_windows_${{ matrix.arch }}.zip -d console
+          unzip -q release/geometre-suite_*_windows_${{ matrix.arch }}.zip -d suite
+          # Un seul lot à signer : la console et chaque exe d'outil du bundle.
+          mkdir unsigned
+          cp console/geometre.exe unsigned/
+          (cd suite/Geometre && find outils -name '*.exe' -exec cp --parents {} ../../unsigned/ \;)
+      - name: Exécutables à signer (artefact)
+        id: upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: geometre-unsigned-${{ matrix.arch }}
+          path: unsigned/
+          if-no-files-found: error
+      - name: Demande de signature SignPath (approbation manuelle)
+        uses: signpath/github-action-submit-signing-request@v2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'geometre' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          github-artifact-id: ${{ steps.upload.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed
+      - name: Remplacer les archives, régénérer outils/manifest.json et les empreintes
+        run: |
+          set -e
+          cp signed/geometre.exe console/geometre.exe
+          cp signed/geometre.exe suite/Geometre/geometre.exe
+          (cd signed && find outils -name '*.exe' -exec cp {} ../suite/Geometre/{} \;)
+          # Le manifeste d'intégrité doit porter les empreintes des exe signés.
+          python3 - <<'PY'
+          import hashlib, json, os
+          p = "suite/Geometre/outils/manifest.json"
+          m = json.load(open(p))
+          for e in m["tools"]:
+              f = os.path.join("suite/Geometre/outils", e["file"])
+              b = open(f, "rb").read()
+              e["sha256"], e["size"] = hashlib.sha256(b).hexdigest(), len(b)
+          json.dump(m, open(p, "w"), indent=2)
+          PY
+          c=$(basename release/geometre_*_windows_${{ matrix.arch }}.zip)
+          s=$(basename release/geometre-suite_*_windows_${{ matrix.arch }}.zip)
+          (cd console && zip -q -r "../$c" .)
+          (cd suite && zip -q -r "../$s" .)
+          for pair in "SHA256SUMS:$c" "SHA256SUMS-suite:$s"; do
+            f=${pair%%:*}; z=${pair#*:}
+            sum=$(sha256sum "$z" | cut -d' ' -f1)
+            grep -v " $z\$" "release/$f" > "$f"
+            echo "$sum  $z" >> "$f"
+            sort -k2 -o "$f" "$f"
+          done
+          gh release upload "$TAG" "$c" "$s" SHA256SUMS SHA256SUMS-suite --clobber --repo "$GITHUB_REPOSITORY"
