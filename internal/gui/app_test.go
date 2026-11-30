@@ -59,6 +59,11 @@ func TestGUIFlow(t *testing.T) {
 		t.Error("catalogue")
 	}
 	a.Strings("fr")
+	// L'Accueil charge les outils sans vérification forcée : le bilan doit
+	// rester possible sans passer par l'écran Outils.
+	if tv := a.Tools(false); !tv.Rows[0].Usable || tv.Rows[0].Manifest == nil {
+		t.Fatalf("Tools(false) : %+v", tv.Rows[0])
+	}
 	tv := a.Tools(true)
 	if len(tv.Rows) != 9 || !tv.Rows[0].Usable {
 		t.Fatalf("outils : %+v", tv.Rows)
@@ -91,6 +96,16 @@ func TestGUIFlow(t *testing.T) {
 	case <-time.After(time.Minute):
 		t.Fatal("bilan non terminé")
 	}
+	// Second bilan, d'un autre type, sans relancer la fenêtre.
+	sh.done = make(chan struct{})
+	if _, err := a.Start(Request{Profile: "bilan-reseau", Targets: ts, NoPDF: true}, false); err != nil {
+		t.Fatalf("second bilan : %v", err)
+	}
+	select {
+	case <-sh.done:
+	case <-time.After(time.Minute):
+		t.Fatal("second bilan non terminé")
+	}
 	st := a.Status()
 	if st.Running || st.Err != "" || st.ExitCode != 2 || st.ID == "" {
 		t.Fatalf("%+v", st)
@@ -98,7 +113,7 @@ func TestGUIFlow(t *testing.T) {
 	if sh.events[EventRun] < 10 {
 		t.Errorf("évènements : %v", sh.events)
 	}
-	if ds := a.Dossiers(); len(ds) != 1 {
+	if ds := a.Dossiers(); len(ds) != 2 {
 		t.Fatalf("dossiers : %d", len(ds))
 	}
 	v, err := a.OpenDossier(st.ID)

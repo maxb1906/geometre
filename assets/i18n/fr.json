@@ -168,6 +168,7 @@
   "gui.launch.finished": "Bilan terminé",
   "gui.launch.in_progress": "en cours",
   "gui.launch.log": "Journal en direct",
+  "gui.launch.new": "Nouveau bilan",
   "gui.launch.nothing": "Choisissez d'abord un bilan et des cibles.",
   "gui.launch.rights": "Droits",
   "gui.launch.running": "Bilan en cours",

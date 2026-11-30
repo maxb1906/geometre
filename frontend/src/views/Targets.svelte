@@ -2,7 +2,7 @@
   import { onMount } from 'svelte'
   import { api } from '../lib/api'
   import { t, tx } from '../lib/i18n.svelte'
-  import { app, go, toast } from '../lib/state.svelte'
+  import { app, go, newRun, toast } from '../lib/state.svelte'
   import type { Group, Preflight, Profile, Target } from '../lib/types'
 
   let profiles = $state<Profile[]>([])
@@ -166,7 +166,7 @@
   <p class="small mut">{t('gui.targets.password_note')}</p>
   <div class="row">
     <button onclick={runPreflight} disabled={busy || remote === 0 || !app.init?.remote_supported}>{busy ? t('gui.busy') : t('gui.targets.preflight')}</button>
-    <button class="primary" onclick={() => go('launch')} disabled={!app.profile || app.targets.length === 0}>{t('gui.targets.next')}</button>
+    <button class="primary" onclick={() => { newRun(); go('launch') }} disabled={!app.profile || app.targets.length === 0}>{t('gui.targets.next')}</button>
   </div>
   {#if remote > 0 && !app.init?.remote_supported}<p class="bad small">{t('confirm.block.no_remote')}</p>{/if}
   {#if preflight}

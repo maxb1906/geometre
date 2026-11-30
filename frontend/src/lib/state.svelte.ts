@@ -34,6 +34,13 @@ export function toast(msg: string) {
   }, 4000)
 }
 
+// newRun prépare un nouveau bilan : le suivi du bilan précédent (terminé)
+// est effacé pour que l'écran Lancement montre la nouvelle confirmation.
+export function newRun() {
+  if (app.status?.running) return
+  resetRun()
+}
+
 export function resetRun() {
   app.jobs = {}
   app.machines = {}

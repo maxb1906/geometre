@@ -1,7 +1,7 @@
 <script lang="ts">
   import { api, copyText } from '../lib/api'
   import { fmtDate, t, tx } from '../lib/i18n.svelte'
-  import { app, go, toast } from '../lib/state.svelte'
+  import { app, go, newRun, toast } from '../lib/state.svelte'
   import type { DossierView, Summary } from '../lib/types'
 
   let view = $state<DossierView | null>(null)
@@ -43,6 +43,7 @@
     <button onclick={() => open('')}>{t('gui.results.open_folder')}</button>
     <button onclick={copyTicket}>{t('gui.results.copy_ticket')}</button>
     <button onclick={() => go('dossiers')}>{t('gui.results.export')}</button>
+    <button onclick={() => { newRun(); go('home') }}>{t('gui.launch.new')}</button>
   </div>
 
   <section class="card">

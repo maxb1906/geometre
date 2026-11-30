@@ -168,6 +168,7 @@
   "gui.launch.finished": "Assessment finished",
   "gui.launch.in_progress": "running",
   "gui.launch.log": "Live log",
+  "gui.launch.new": "New assessment",
   "gui.launch.nothing": "First choose an assessment and targets.",
   "gui.launch.rights": "Rights",
   "gui.launch.running": "Assessment running",

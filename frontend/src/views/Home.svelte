@@ -2,7 +2,7 @@
   import { onMount } from 'svelte'
   import { api } from '../lib/api'
   import { fmtDate, t, tx } from '../lib/i18n.svelte'
-  import { app, go } from '../lib/state.svelte'
+  import { app, go, newRun } from '../lib/state.svelte'
   import type { Entry, Profile, ToolsView } from '../lib/types'
 
   let profiles = $state<Profile[]>([])
@@ -17,6 +17,7 @@
   })
 
   function pick(p: Profile) {
+    newRun()
     app.profile = p.id
     go('targets')
   }

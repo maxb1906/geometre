@@ -212,14 +212,22 @@ type ToolsView struct {
 }
 
 // Tools charge le catalogue (et le sonde si verify).
+//
+// Le catalogue gardé en cache est toujours sondé (« suite info ») : un
+// catalogue non sondé n'a pas les manifestes des outils et grisait toutes les
+// étapes des bilans. verify force une nouvelle vérification ; sinon le
+// catalogue déjà sondé est réutilisé.
 func (a *App) Tools(verify bool) ToolsView {
-	c := catalog.Load(a.env.Layout.Tools)
-	if verify {
-		c.Probe(context.Background(), a.cfg.AcceptsContract)
-	}
 	a.mu.Lock()
-	a.cat = c
+	c := a.cat
 	a.mu.Unlock()
+	if verify || c == nil {
+		c = catalog.Load(a.env.Layout.Tools)
+		c.Probe(context.Background(), a.cfg.AcceptsContract)
+		a.mu.Lock()
+		a.cat = c
+		a.mu.Unlock()
+	}
 	tr := i18n.T(a.lang)
 	v := ToolsView{Dir: c.Dir, ManifestErr: c.ManifestErr}
 	if c.Manifest != nil {
@@ -250,7 +258,7 @@ func (a *App) catalog() *catalog.Catalog {
 	c := a.cat
 	a.mu.Unlock()
 	if c == nil {
-		a.Tools(true)
+		a.Tools(false)
 		a.mu.Lock()
 		c = a.cat
 		a.mu.Unlock()

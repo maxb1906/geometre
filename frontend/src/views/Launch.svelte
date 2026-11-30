@@ -2,7 +2,7 @@
   import { onMount } from 'svelte'
   import { api } from '../lib/api'
   import { t, tx } from '../lib/i18n.svelte'
-  import { app, go, pushLog, resetRun } from '../lib/state.svelte'
+  import { app, go, newRun, pushLog, resetRun } from '../lib/state.svelte'
   import type { Prepared, Request } from '../lib/types'
 
   let prep = $state<Prepared | null>(null)
@@ -58,7 +58,8 @@
     await (await api()).Cancel(machine)
   }
 
-  const running = $derived(app.status?.running === true || Object.keys(app.jobs).length > 0)
+  // Suivi affiché pendant le bilan, puis jusqu'à la préparation d'un nouveau bilan.
+  const running = $derived(app.status?.running === true || (app.status !== null && Object.keys(app.jobs).length > 0))
   const machines = $derived([...new Set(Object.values(app.jobs).map((j) => j.machine || '·'))])
   function jobsOf(m: string) {
     return Object.values(app.jobs).filter((j) => (j.machine || '·') === m)
@@ -72,7 +73,12 @@
     <div class="row space">
       <h2>{app.status?.running ? t('gui.launch.running') : t('gui.launch.finished')}</h2>
       {#if app.status?.running}<button class="danger" onclick={() => cancel('')}>{t('gui.launch.cancel_all')}</button>{/if}
-      {#if app.status && !app.status.running && app.status.id}<button class="primary" onclick={() => { app.dossier = app.status!.id!; go('results') }}>{t('gui.launch.see_results')}</button>{/if}
+      {#if app.status && !app.status.running}
+        <div class="row">
+          {#if app.status.id}<button class="primary" onclick={() => { app.dossier = app.status!.id!; go('results') }}>{t('gui.launch.see_results')}</button>{/if}
+          <button onclick={() => { newRun(); go('home') }}>{t('gui.launch.new')}</button>
+        </div>
+      {/if}
     </div>
     <table class="live">
       <tbody>
