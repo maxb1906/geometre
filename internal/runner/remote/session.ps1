@@ -266,6 +266,10 @@ function Invoke-Run($cmd) {
         Invoke-Command -Session $script:Session -ArgumentList $exe, $argv, $out, $data -ScriptBlock {
             param($exe, $argv, $out, $data)
             New-Item -ItemType Directory -Force -Path $out, $data | Out-Null
+            # Les outils écrivent du NDJSON en UTF-8 : sans cela, PowerShell le
+            # décode avec la page de codes OEM (accents abîmés).
+            [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
+            $OutputEncoding = [Console]::OutputEncoding
             # La sortie redirigée fait attendre PowerShell même pour un exe graphique.
             & $exe @argv 2>$null | ForEach-Object { '@@T ' + $_ }
             '@@EXIT ' + $LASTEXITCODE
