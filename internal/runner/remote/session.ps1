@@ -266,13 +266,25 @@ function Invoke-Run($cmd) {
         Invoke-Command -Session $script:Session -ArgumentList $exe, $argv, $out, $data -ScriptBlock {
             param($exe, $argv, $out, $data)
             New-Item -ItemType Directory -Force -Path $out, $data | Out-Null
-            # Les outils écrivent du NDJSON en UTF-8 : sans cela, PowerShell le
-            # décode avec la page de codes OEM (accents abîmés).
-            [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
-            $OutputEncoding = [Console]::OutputEncoding
-            # La sortie redirigée fait attendre PowerShell même pour un exe graphique.
-            & $exe @argv 2>$null | ForEach-Object { '@@T ' + $_ }
-            '@@EXIT ' + $LASTEXITCODE
+            # Processus lancé directement : sortie lue en UTF-8 ligne à ligne
+            # (pas de console dans une session distante, la page de codes OEM
+            # abîmerait les accents), attente garantie même pour un exe graphique.
+            $quoted = foreach ($a in $argv) {
+                if ($a -match '[\s"]' -or $a -eq '') { '"' + ($a -replace '"', '\"') + '"' } else { $a }
+            }
+            $psi = New-Object System.Diagnostics.ProcessStartInfo
+            $psi.FileName = $exe
+            $psi.Arguments = ($quoted -join ' ')
+            $psi.UseShellExecute = $false
+            $psi.CreateNoWindow = $true
+            $psi.RedirectStandardOutput = $true
+            $psi.RedirectStandardError = $true
+            $psi.StandardOutputEncoding = New-Object System.Text.UTF8Encoding($false)
+            $proc = [System.Diagnostics.Process]::Start($psi)
+            $null = $proc.StandardError.ReadToEndAsync()
+            while ($null -ne ($line = $proc.StandardOutput.ReadLine())) { '@@T ' + $line }
+            $proc.WaitForExit()
+            '@@EXIT ' + $proc.ExitCode
         } | ForEach-Object {
             if (([string]$_).StartsWith('@@EXIT')) { Trace ([string]$_) }
             [Console]::Out.WriteLine([string]$_)
