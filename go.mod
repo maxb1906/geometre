@@ -6,6 +6,7 @@ require (
 	filippo.io/age v1.3.2
 	github.com/maxb1906/socle v0.1.0
 	golang.org/x/sys v0.50.0
+	golang.org/x/term v0.45.0
 	gopkg.in/yaml.v3 v3.0.1
 )
 

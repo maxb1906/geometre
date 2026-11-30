@@ -47,8 +47,8 @@ type Job struct {
 	Step     profile.Step   `json:"step"`
 	Console  bool           `json:"console,omitempty"`
 	Params   map[string]any `json:"params,omitempty"`
-	Rel      string         `json:"rel"`     // dossier relatif à la racine du dossier d'intervention
-	OutDir   string         `json:"-"`       // dossier absolu des sorties
+	Rel      string         `json:"rel"` // dossier relatif à la racine du dossier d'intervention
+	OutDir   string         `json:"-"`   // dossier absolu des sorties
 	Deadline time.Duration  `json:"deadline"`
 	Arch     string         `json:"arch,omitempty"`
 	Version  string         `json:"version,omitempty"`

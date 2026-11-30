@@ -41,7 +41,7 @@ func (r *Runner) Open(ctx context.Context, m *orchestrator.Machine) (orchestrato
 
 type session struct{ r *Runner }
 
-func (s *session) Arch() string                  { return catalog.LocalArch() }
+func (s *session) Arch() string                    { return catalog.LocalArch() }
 func (s *session) Close(ctx context.Context) error { return nil }
 
 // MaxStderr borne la sortie d'erreur conservée d'un outil.
