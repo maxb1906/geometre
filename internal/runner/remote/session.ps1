@@ -220,10 +220,16 @@ function Invoke-Push($cmd) {
         $dst = Join-Path $script:RunDir ($cmd.dst -replace '/', '\')
         Copy-Item -LiteralPath $cmd.src -Destination $dst -ToSession $script:Session -Force
         Trace ('copied ' + $dst)
+        Trace 'hash'
+        # Empreinte en .NET (sans Get-FileHash ni chargement de module).
         $hash = Invoke-Command -Session $script:Session -ArgumentList $dst -ScriptBlock {
             param($p)
-            (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant()
+            $sha = [System.Security.Cryptography.SHA256]::Create()
+            $fs = [System.IO.File]::OpenRead($p)
+            try { $h = $sha.ComputeHash($fs) } finally { $fs.Dispose(); $sha.Dispose() }
+            ([System.BitConverter]::ToString($h) -replace '-', '').ToLowerInvariant()
         }
+        Trace ('hash ' + $hash)
         if ($hash -ne ([string]$cmd.sha256).ToLowerInvariant()) {
             Invoke-Command -Session $script:Session -ArgumentList $dst -ScriptBlock { param($p) Remove-Item -LiteralPath $p -Force }
             Fail 'pushed' 'job.err.push_hash' ($cmd.dst + ' ' + $hash)
