@@ -89,6 +89,11 @@ func TestRemoteScelleFootprintAndKeep(t *testing.T) {
 	pl := plan(t, "incident", "pc-02")
 	pl.ScelleRecipients = []string{"age1example"}
 	o.Run(context.Background(), pl)
+	for _, j := range pl.Machines[0].Jobs {
+		if j.Err != "" {
+			t.Logf("%s : %s %s", j.Key, j.Err, j.ErrDetail)
+		}
+	}
 	b, err := os.ReadFile(filepath.Join(root, "run-run-r", "params", "scelle.json"))
 	if err != nil {
 		t.Fatalf("--keep-remote : %v", err)

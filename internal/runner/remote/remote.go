@@ -126,7 +126,7 @@ type session struct {
 	ctrl   chan msg
 	exit   chan int
 	done   chan struct{}
-	stderr bytes.Buffer
+	stderr syncBuffer
 	mu     sync.Mutex
 	onLine func([]byte)
 	pushed map[string]msg
@@ -474,6 +474,9 @@ func (r *Runner) startRaw(ctx context.Context, m *orchestrator.Machine) (*orches
 	if r.Opt.NTLM {
 		args = append(args, "-AllowNTLM")
 	}
+	if r.Opt.Keep {
+		args = append(args, "-KeepRemote")
+	}
 	s := &session{r: r, m: m, ctrl: make(chan msg, 16), exit: make(chan int, 1), done: make(chan struct{}), pushed: map[string]msg{}}
 	s.cmd = exec.Command(shell[0], args...)
 	procutil.Hide(s.cmd)
@@ -516,6 +519,27 @@ func lastLines(s string, n int) string {
 		lines = lines[len(lines)-n:]
 	}
 	return strings.Join(lines, " / ")
+}
+
+// syncBuffer est un tampon sûr en accès concurrent (stderr du processus).
+type syncBuffer struct {
+	mu sync.Mutex
+	b  bytes.Buffer
+}
+
+func (s *syncBuffer) Write(p []byte) (int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.b.Len() > 64<<10 {
+		return len(p), nil
+	}
+	return s.b.Write(p)
+}
+
+func (s *syncBuffer) String() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.b.String()
 }
 
 // Supported indique si l'exécution distante est possible depuis cette machine.
