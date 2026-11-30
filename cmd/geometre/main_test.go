@@ -47,3 +47,38 @@ func TestToolsVerify(t *testing.T) {
 		t.Errorf("sans manifeste : %d", c)
 	}
 }
+
+func TestRunBilanPosteLocal(t *testing.T) {
+	dir := testkit.Suite(t)
+	c, out, errs := cli(t, dir, "run", "--profile", "bilan-poste", "--target", "local", "--yes", "--no-pdf")
+	if c != 2 {
+		t.Fatalf("code %d (attendu 2 : Aplomb critique)\n%s\n%s", c, out, errs)
+	}
+	for _, want := range []string{"aplomb", "releve", "cadastre", "rodage", "jalon", "Dossier d'intervention"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("%q absent du résumé :\n%s", want, out)
+		}
+	}
+	if !strings.Contains(errs, "Confirmation") || !strings.Contains(errs, "SMBv1") {
+		t.Errorf("confirmation / événements :\n%s", errs)
+	}
+}
+
+func TestRunRefusals(t *testing.T) {
+	dir := testkit.Suite(t)
+	// Distant sans référence ni runner distant : refusé (code 3).
+	if c, _, errs := cli(t, dir, "run", "--profile", "bilan-poste", "--target", "PC-01", "--yes"); c != 3 || !strings.Contains(errs, "référence") {
+		t.Errorf("distant : %d\n%s", c, errs)
+	}
+	// Comparaison : exactement deux cibles.
+	if c, _, _ := cli(t, dir, "run", "--profile", "comparaison", "--target", "local", "--yes"); c != 3 {
+		t.Errorf("comparaison : %d", c)
+	}
+	// Réponse négative à la confirmation.
+	if c, _, _ := cli(t, dir, "run", "--profile", "bilan-poste"); c != 3 {
+		t.Errorf("sans confirmation : %d", c)
+	}
+	if c, _, _ := cli(t, dir, "run", "--profile", "inconnu", "--yes"); c != 3 {
+		t.Errorf("profil inconnu : %d", c)
+	}
+}
