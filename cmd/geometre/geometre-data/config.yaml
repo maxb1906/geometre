@@ -1,0 +1,31 @@
+# Configuration de Géomètre / Géomètre configuration
+# Toutes les clés sont facultatives. / All keys are optional.
+
+# Forme commune de la suite, répercutée dans la configuration de chaque outil.
+technician: ""
+lang: ""          # fr | en (vide : langue du système)
+report_lang: ""   # langue de la synthèse et des rapports (vide : celle de l'interface)
+issuer:
+  name: ""
+  company: ""
+  contact: ""
+  legal: ""
+  color: ""       # #rrggbb
+  logo: ""        # image relative à ce dossier : logo.png
+
+# Console
+parallel: 8       # machines traitées en parallèle
+tool_timeout: 0   # délai par outil (0 : selon le profil)
+budget: 0         # durée maximale d'un bilan (0 : aucune)
+contracts: ["1"]  # versions du contrat suite acceptées
+
+# Exécution distante (PowerShell Remoting)
+ntlm: false       # autoriser NTLM hors domaine (Kerberos sinon)
+https_only: false # refuser WinRM en HTTP (5985)
+remote_dir: 'C:\ProgramData\Geometre'
+
+# Scellé : destinataires age des archives (age1…). Vide : une clé par intervention.
+scelle_recipients: []
+
+# Navigateur pour le PDF (vide : Edge ou Chrome détecté)
+browser: ""
