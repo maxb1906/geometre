@@ -143,6 +143,8 @@ Le jalon 11 est coché dans `docs/STRUCTURE.md` quand les cas 1 à 7, 9 et 11 so
 
 ## 4. Points à surveiller (non vérifiables sur la devbox)
 
+Déjà vérifié en CI sur `localhost` (runner Windows Server 2025 hors domaine, NTLM, WDAC signalé) : préflight avec repli HTTPS → HTTP, poussée et contrôle SHA-256, exécution des cinq outils du Bilan poste avec événements en direct (y compris les exe graphiques Cadastre, Relevé et Rodage), rapatriement, nettoyage de `run-<id>`. En cas de problème au lab, la trace horodatée de chaque cible est dans `geometre-data\travail\session-<cible>.log`.
+
 - Exécution d'un exe **graphique** (`-H windowsgui` : Cadastre, Relevé, Rodage GUI, Tamis, Scellé) dans une session distante : la sortie redirigée fait attendre PowerShell et transporte les événements NDJSON ; à confirmer pour chaque outil.
 - Streaming des événements pendant `Invoke-Command` (progression en direct, pas seulement à la fin).
 - `Copy-Item -ToSession` / `-FromSession` sur des dossiers volumineux (Cadastre avec `snapshot: true`, Tamis 30 min) : durée, dépassement du délai.
