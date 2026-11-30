@@ -91,3 +91,32 @@ func Suite(t testing.TB, tools ...string) string {
 	}
 	return dir
 }
+
+var (
+	psOnce sync.Once
+	psPath string
+	psErr  error
+)
+
+// FakePS compile testdata/fakeps (simulateur du script de session distante).
+func FakePS(t testing.TB) string {
+	t.Helper()
+	psOnce.Do(func() {
+		dir, err := os.MkdirTemp("", "geometre-fakeps-")
+		if err != nil {
+			psErr = err
+			return
+		}
+		psPath = filepath.Join(dir, "fakeps")
+		cmd := exec.Command("go", "build", "-o", psPath, "./testdata/fakeps")
+		cmd.Dir = root()
+		cmd.Env = append(os.Environ(), "CGO_ENABLED=0")
+		if out, err := cmd.CombinedOutput(); err != nil {
+			psErr = &buildError{err, string(out)}
+		}
+	})
+	if psErr != nil {
+		t.Fatalf("fakeps: %v", psErr)
+	}
+	return psPath
+}

@@ -24,13 +24,13 @@ var fixtures embed.FS
 
 var profiles = map[string][]suite.Profile{
 	"aplomb":    {{ID: "rapide", Label: suite.T("Audit de sécurité complet", "Full security audit"), Admin: suite.AdminRecommended, Remote: true, DurationS: 60}},
-	"arpent":    {{ID: "rapide", Label: suite.T("Inventaire du sous-réseau", "Subnet inventory"), Remote: true, DurationS: 300, Params: map[string]any{"range": "", "site": "geometre"}}},
+	"arpent":    {{ID: "rapide", Label: suite.T("Inventaire du sous-réseau", "Subnet inventory"), Remote: true, DurationS: 300, Params: map[string]any{"range": "", "ports": "quick", "site": "geometre", "technician": "", "udp": true}}},
 	"jalon":     {{ID: "rapide", Label: suite.T("Passerelle, DNS et cibles métier", "Gateway, DNS and business targets"), Remote: true, DurationS: 45, Params: map[string]any{"cibles": []any{"https://www.microsoft.com"}}}},
 	"releve":    {{ID: "rapide", Label: suite.T("Inventaire applicatif", "Application inventory"), Admin: suite.AdminRecommended, Remote: true, DurationS: 60}},
 	"cadastre":  {{ID: "resume", Label: suite.T("Analyse disque (résumé)", "Disk analysis (summary)"), Admin: suite.AdminRecommended, Remote: true, DurationS: 90}},
 	"rodage":    {{ID: "info", Label: suite.T("Inventaire matériel", "Hardware inventory"), Remote: true, DurationS: 10}, {ID: "stress", Label: suite.T("Stress", "Stress"), Remote: false, DurationS: 600, Params: map[string]any{"duration": "10m"}}},
 	"tamis":     {{ID: "capture", Label: suite.T("Capture", "Capture"), Admin: suite.AdminRequired, Remote: true, DurationS: 300, Params: map[string]any{"duree": "5m"}}},
-	"scelle":    {{ID: "rapide", Label: suite.T("Collecte volatile", "Volatile collection"), Admin: suite.AdminRequired, Remote: true, DurationS: 120, Params: map[string]any{"recipients": []any{}}}},
+	"scelle":    {{ID: "rapide", Label: suite.T("Collecte volatile", "Volatile collection"), Admin: suite.AdminRequired, Remote: true, DurationS: 120, Params: map[string]any{"recipients": []any{}, "window": "48h", "case": "", "operator": "", "reason": "", "console_footprint": []any{}, "allow_system_volume": true}}},
 	"trousseau": {{ID: "rapide", Label: suite.T("Cartographie AD", "AD mapping"), Remote: false, DurationS: 300}},
 }
 

@@ -9,17 +9,33 @@ import (
 	"github.com/maxb1906/geometre/internal/bilan"
 	"github.com/maxb1906/geometre/internal/orchestrator"
 	"github.com/maxb1906/geometre/internal/profile"
+	"github.com/maxb1906/geometre/internal/runner/remote"
 	"github.com/maxb1906/geometre/internal/target"
 )
 
 // deps prépare les dépendances d'un bilan (catalogue sondé, runners, hooks).
-func (e *env) deps(o runOptions) bilan.Deps {
+func (e *env) deps(o runOptions, runID string, cred *remote.Credential) (bilan.Deps, *remote.Runner) {
 	cat := e.catalog(true)
 	orch := e.newOrchestrator(cat, o.parallel, nil)
 	d := bilan.Deps{Layout: e.layout, Config: e.cfg, Catalog: cat, Version: version, Local: orch.Local}
-	d.Remote = e.remoteRunner(o)
+	rr := e.remoteRunner(o, runID, cred)
+	if rr != nil {
+		d.Remote = rr
+	}
 	d.Finish = e.finishHooks(o)
-	return d
+	return d, rr
+}
+
+// credential demande le mot de passe d'un compte explicite (jamais écrit).
+func (e *env) credential(o runOptions) (*remote.Credential, error) {
+	if o.credential == "" {
+		return nil, nil
+	}
+	pass, err := e.readSecret(e.T("run.password_prompt", "user", o.credential))
+	if err != nil {
+		return nil, err
+	}
+	return &remote.Credential{User: o.credential, Password: pass}, nil
 }
 
 // resolveTargets lit --target et -f.
@@ -59,7 +75,14 @@ func (e *env) runBilan(o runOptions) int {
 	if rl == "" {
 		rl = e.lang
 	}
-	d := e.deps(o)
+	runID := suite.NewRunID()
+	var cred *remote.Credential
+	if target.Remote(targets) > 0 {
+		if cred, err = e.credential(o); err != nil {
+			return e.fail(err)
+		}
+	}
+	d, rr := e.deps(o, runID, cred)
 	prep, err := bilan.Prepare(d, bilan.Request{Profile: p, Targets: targets, Reference: o.ref, Lang: e.lang, ReportLang: rl,
 		Overrides: o.params, Parallel: o.parallel, NoPDF: o.noPDF})
 	if err != nil {
@@ -82,8 +105,7 @@ func (e *env) runBilan(o runOptions) int {
 	}
 	pr := &printer{e: e, last: map[string]int{}}
 	orch := e.newOrchestrator(d.Catalog, o.parallel, pr.handle)
-	runID := suite.NewRunID()
-	e.attachAudit(orch, runID)
+	e.attachAudit(orch, rr, runID)
 	out, err := prep.Execute(e.ctx, d, orch, runID)
 	if err != nil {
 		return e.keyFail(err)

@@ -82,3 +82,20 @@ func TestRunRefusals(t *testing.T) {
 		t.Errorf("profil inconnu : %d", c)
 	}
 }
+
+func TestRunRemoteSimulated(t *testing.T) {
+	dir := testkit.Suite(t)
+	t.Setenv("GEOMETRE_PS_SHELL", testkit.FakePS(t))
+	c, out, errs := cli(t, dir, "run", "--profile", "bilan-poste", "--target", "pc-01,unreachable", "--yes", "--no-pdf",
+		"--client", "ACME", "--ticket", "T-7", "--technician", "Max")
+	if c != 3 {
+		// unreachable : erreur (préflight) ⇒ pire statut « error » ⇒ code 3.
+		t.Fatalf("code %d\n%s\n%s", c, out, errs)
+	}
+	if !strings.Contains(out, "PC-01") || !strings.Contains(out, "WinRM n'est pas activé") {
+		t.Errorf("résumé :\n%s", out)
+	}
+	if c, out, _ := cli(t, dir, "preflight", "--target", "pc-01,denied"); c != 2 || !strings.Contains(out, "Accès refusé") || !strings.Contains(out, "prête") {
+		t.Errorf("preflight %d :\n%s", c, out)
+	}
+}
