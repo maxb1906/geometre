@@ -26,8 +26,8 @@ func TestUsedKeysExist(t *testing.T) {
 	for _, k := range Default().Keys(FR) {
 		known[k] = true
 	}
-	reGo := regexp.MustCompile(`\bT\("([a-z0-9_]+\.[a-z0-9_.]*[a-z0-9_])"`)
-	reTS := regexp.MustCompile(`\bt\(.([a-z0-9_]+\.[a-z0-9_.]*[a-z0-9_]).`)
+	reGo := regexp.MustCompile(`T\("([a-z0-9_]+\.[a-z0-9_.-]*[a-z0-9_])"`)
+	reTS := regexp.MustCompile(`(?:t\(|key: )'([a-z0-9_]+\.[a-z0-9_.-]*[a-z0-9_])'`)
 	_ = filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return nil
