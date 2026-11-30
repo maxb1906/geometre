@@ -248,10 +248,17 @@ func (s *session) read(r io.Reader) {
 		case bytes.HasPrefix(line, []byte("@@G ")):
 			var m msg
 			raw := append([]byte(nil), line[4:]...)
-			if json.Unmarshal(raw, &m) == nil {
-				m.raw = raw
-				s.ctrl <- m
+			if err := json.Unmarshal(raw, &m); err != nil {
+				// Réponse indécodable : erreur de protocole immédiate (plutôt
+				// qu'une attente jusqu'au délai).
+				d := string(raw)
+				if len(d) > 300 {
+					d = d[:300]
+				}
+				m = msg{Op: "error", Key: "job.err.protocol", Detail: err.Error() + ": " + d}
 			}
+			m.raw = raw
+			s.ctrl <- m
 		case bytes.HasPrefix(line, []byte("@@T ")):
 			s.mu.Lock()
 			cb := s.onLine

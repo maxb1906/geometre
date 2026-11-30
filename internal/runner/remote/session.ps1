@@ -179,7 +179,7 @@ function Invoke-Preflight {
         $a = ([string]$info.Arch).ToUpperInvariant()
         $r['arch'] = $(if ($a -eq 'ARM64') { 'arm64' } elseif ($a -eq 'AMD64') { 'amd64' } else { $a.ToLowerInvariant() })
         $r['free_mb'] = [int64]$info.FreeMB
-        $r['present'] = @($info.Present)
+        $r['present'] = [string[]]@($info.Present | ForEach-Object { [string]$_ })
         if ($info.Admin) {
             [void]$checks.Add(@{ id = 'admin'; ok = $true; key = 'preflight.admin.ok'; detail = [string]$info.User })
         } else {
@@ -198,7 +198,7 @@ function Invoke-Preflight {
         if ($info.AppLocker) { [void]$checks.Add(@{ id = 'applocker'; ok = $true; warn = $true; key = 'preflight.policy.applocker' }) }
         if ($info.WDAC) { [void]$checks.Add(@{ id = 'wdac'; ok = $true; warn = $true; key = 'preflight.policy.wdac' }) }
         if (@($info.Leftovers).Count -gt 0) {
-            [void]$checks.Add(@{ id = 'leftovers'; ok = $true; warn = $true; key = 'preflight.leftovers'; detail = (@($info.Leftovers) -join ', ') })
+            [void]$checks.Add(@{ id = 'leftovers'; ok = $true; warn = $true; key = 'preflight.leftovers'; detail = [string]((@($info.Leftovers) | ForEach-Object { [string]$_ }) -join ', ') })
         }
         $r['ok'] = $true
         foreach ($c in $checks) { if (-not $c.ok) { $r['ok'] = $false } }
@@ -222,20 +222,22 @@ function Invoke-Push($cmd) {
         Trace ('copied ' + $dst)
         Trace 'hash'
         # Empreinte en .NET (sans Get-FileHash ni chargement de module).
-        $hash = Invoke-Command -Session $script:Session -ArgumentList $dst -ScriptBlock {
+        # [string] : une chaîne revenue d'Invoke-Command porte PSComputerName… et
+        # serait sérialisée en objet JSON par ConvertTo-Json (PowerShell 5.1).
+        $hash = [string](Invoke-Command -Session $script:Session -ArgumentList $dst -ScriptBlock {
             param($p)
             $sha = [System.Security.Cryptography.SHA256]::Create()
             $fs = [System.IO.File]::OpenRead($p)
             try { $h = $sha.ComputeHash($fs) } finally { $fs.Dispose(); $sha.Dispose() }
             ([System.BitConverter]::ToString($h) -replace '-', '').ToLowerInvariant()
-        }
+        })
         Trace ('hash ' + $hash)
         if ($hash -ne ([string]$cmd.sha256).ToLowerInvariant()) {
             Invoke-Command -Session $script:Session -ArgumentList $dst -ScriptBlock { param($p) Remove-Item -LiteralPath $p -Force }
             Fail 'pushed' 'job.err.push_hash' ($cmd.dst + ' ' + $hash)
             return
         }
-        Send 'pushed' @{ ok = $true; path = $dst; sha256 = $hash; at = (Get-Date).ToUniversalTime().ToString('o') }
+        Send 'pushed' @{ ok = $true; path = [string]$dst; sha256 = $hash; at = (Get-Date).ToUniversalTime().ToString('o') }
     } catch {
         Fail 'pushed' 'job.err.push' $_.Exception.Message
     }
@@ -259,7 +261,7 @@ function Invoke-Run($cmd) {
             if ($a -eq '{{params}}') { $argv += $paramsPath } else { $argv += [string]$a }
         }
         $argv += @('--out', $out, '--data', $data)
-        Send 'started' @{ ok = $true; out = $out }
+        Send 'started' @{ ok = $true; out = [string]$out }
         Trace ('run ' + $exe + ' ' + ($argv -join ' '))
         Invoke-Command -Session $script:Session -ArgumentList $exe, $argv, $out, $data -ScriptBlock {
             param($exe, $argv, $out, $data)
