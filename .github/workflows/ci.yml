@@ -1,0 +1,252 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      # Fenêtre embarquée (frontend/dist) : vérifiée par svelte-check puis compilée.
+      - run: make frontend
+      - name: gofmt
+        if: runner.os == 'Linux'
+        run: make fmt-check
+      - name: go.mod à jour (go mod tidy)
+        if: runner.os == 'Linux'
+        run: go mod tidy -diff
+      - name: go vet (Linux, Windows amd64/arm64 avec balises Wails)
+        if: runner.os == 'Linux'
+        run: make vet
+      - name: Tests (détecteur de courses)
+        if: runner.os == 'Linux'
+        run: go test -race ./...
+      - name: Tests
+        if: runner.os == 'Windows'
+        run: go test ./...
+
+  build:
+    name: Build (windows/amd64, windows/arm64, linux)
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: make build-all
+      - name: SHA-256
+        run: cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
+      - uses: actions/upload-artifact@v7
+        with:
+          name: geometre-binaries
+          path: dist/
+          if-no-files-found: error
+      - name: Vérification de la configuration GoReleaser (à blanc)
+        uses: goreleaser/goreleaser-action@v7
+        with:
+          version: "v2.20.1"
+          args: release --snapshot --clean --skip=publish
+
+  bundle:
+    name: Bundle de la suite (outils épinglés)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+      - uses: actions/download-artifact@v8
+        with:
+          name: geometre-binaries
+          path: dist
+      - name: Construction des outils épinglés (outils.lock.json) et du bundle
+        run: go run ./tools/bundle -version ci -lock outils.lock.json -console dist -out bundle
+      - uses: actions/upload-artifact@v7
+        with:
+          name: geometre-suite
+          path: bundle/Geometre/
+          if-no-files-found: error
+
+  bilan-poste-windows:
+    name: Bilan poste réel sur Windows (local, outils réels)
+    needs: bundle
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: geometre-suite
+          path: Geometre
+      - uses: actions/download-artifact@v8
+        with:
+          name: geometre-binaries
+          path: dist
+      - name: Console amd64 dans le bundle
+        shell: pwsh
+        run: Copy-Item dist/geometre-windows-amd64.exe Geometre/geometre.exe -Force
+      - name: État de la suite (intégrité et conformité)
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          ./Geometre/geometre.exe --lang fr tools --verify
+          # 0 : tout est prêt ; 1 : outil absent (Trousseau, sans dépôt) ; 2 : exe modifié ou non conforme.
+          if ($LASTEXITCODE -ge 2) { Write-Error "suite non conforme ($LASTEXITCODE)"; exit 1 }
+          exit 0
+      - name: Bilan poste (machine locale)
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          ./Geometre/geometre.exe --lang fr run --profile bilan-poste --target local --yes --client CI --site "GitHub Actions" --ticket "CI-$env:GITHUB_RUN_ID" --technician CI
+          $code = $LASTEXITCODE
+          Write-Output "code de sortie : $code"
+          # 0, 1 ou 2 : le bilan a tourné (verdict) ; 3 : erreur d'exécution ; 4 : interrompu.
+          if ($code -gt 2) { Write-Error "bilan en erreur ($code)"; exit 1 }
+          exit 0
+      - name: Contenu du dossier d'intervention
+        shell: pwsh
+        run: |
+          $d = Get-ChildItem -Recurse -Directory Geometre/geometre-data/dossiers | Where-Object { Test-Path (Join-Path $_.FullName 'intervention.json') } | Select-Object -First 1
+          if (-not $d) { Write-Error "dossier d'intervention absent"; exit 1 }
+          Write-Output "Dossier : $($d.FullName)"
+          foreach ($f in 'synthese.html', 'synthese.md', 'synthese.json', 'ticket.txt', 'intervention.json', 'annexes/journal.jsonl', 'annexes/empreintes.txt', 'annexes/preflight.json') {
+            if (-not (Test-Path (Join-Path $d.FullName $f))) { Write-Error "$f absent"; exit 1 }
+          }
+          if (-not (Test-Path (Join-Path $d.FullName 'synthese.pdf'))) { Write-Warning 'synthese.pdf absent (navigateur sans tête indisponible)' }
+          foreach ($t in 'aplomb', 'releve', 'cadastre', 'rodage', 'jalon') {
+            $r = Join-Path $d.FullName "machines/*/$t/result.json"
+            if (-not (Test-Path $r)) { Write-Error "result.json de $t absent"; exit 1 }
+            $j = Get-Content (Resolve-Path $r) -Raw | ConvertFrom-Json
+            Write-Output ("{0,-9} {1,-8} {2}" -f $t, $j.status, ($j.summary.fr -split "`n")[0])
+            if ($j.status -eq 'error') { Write-Error "$t en erreur"; exit 1 }
+          }
+          Get-Content (Join-Path $d.FullName 'ticket.txt')
+          $id = $d.FullName.Substring((Resolve-Path Geometre/geometre-data/dossiers).Path.Length + 1)
+          ./Geometre/geometre.exe --lang fr dossiers verifier $id
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: dossier-bilan-poste
+          path: Geometre/geometre-data/dossiers/
+
+  gui-windows:
+    name: Fenêtre (ouverture WebView2, fermeture dès qu'elle est prête)
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: geometre-binaries
+          path: dist
+      - name: geometre gui --smoke
+        shell: pwsh
+        run: |
+          ./dist/geometre-windows-amd64.exe --data "$env:RUNNER_TEMP\gui-data" gui --smoke
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path "$env:RUNNER_TEMP\gui-data\webview2")) { Write-Error "cache WebView2 hors de geometre-data"; exit 1 }
+      - name: Version, aide, profils
+        shell: pwsh
+        run: |
+          foreach ($a in @(@("version"), @("--lang", "en", "help"), @("--lang", "fr", "profiles"))) {
+            ./dist/geometre-windows-amd64.exe --data "$env:RUNNER_TEMP\cli-data" @a
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+  powershell:
+    name: Script de session distante (syntaxe PowerShell 5.1 et 7)
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Analyse (Windows PowerShell 5.1)
+        shell: powershell
+        run: |
+          $errs = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path internal/runner/remote/session.ps1), [ref]$null, [ref]$errs)
+          if ($errs.Count) { $errs | Format-List; exit 1 }
+      - name: Analyse (PowerShell 7)
+        shell: pwsh
+        run: |
+          $errs = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path internal/runner/remote/session.ps1), [ref]$null, [ref]$errs)
+          if ($errs.Count) { $errs | Format-List; exit 1 }
+
+  remote-localhost:
+    name: Mode distant sur localhost (WinRM, indicatif)
+    needs: bundle
+    runs-on: windows-latest
+    timeout-minutes: 30
+    # Le runner n'est pas dans un domaine (NTLM sur localhost) : indicatif, le
+    # protocole de référence est celui du lab (docs/LAB.md).
+    continue-on-error: true
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: geometre-suite
+          path: Geometre
+      - uses: actions/download-artifact@v8
+        with:
+          name: geometre-binaries
+          path: dist
+      - name: Activation de WinRM sur le runner (lab jetable uniquement)
+        shell: pwsh
+        run: |
+          Copy-Item dist/geometre-windows-amd64.exe Geometre/geometre.exe -Force
+          Enable-PSRemoting -Force -SkipNetworkProfileCheck | Out-Null
+          Set-Item WSMan:\localhost\Client\TrustedHosts -Value 'localhost' -Force
+      - name: Préflight
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          ./Geometre/geometre.exe --lang fr preflight --target localhost --ntlm
+          exit 0
+      - name: Bilan poste à distance (localhost)
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          ./Geometre/geometre.exe --lang fr run --profile bilan-poste --target localhost --ntlm --yes --client CI --site WinRM --ticket "CI-$env:GITHUB_RUN_ID" --technician CI
+          $code = $LASTEXITCODE
+          Write-Output "code de sortie : $code"
+          if (Test-Path C:\ProgramData\Geometre) { Get-ChildItem -Recurse C:\ProgramData\Geometre; Write-Error 'dossier de travail distant non nettoyé'; exit 1 }
+          if ($code -gt 2) { exit 1 }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: dossier-distant
+          path: Geometre/geometre-data/dossiers/

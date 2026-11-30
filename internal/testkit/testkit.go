@@ -34,7 +34,7 @@ func FakeTool(t testing.TB) string {
 			buildErr = err
 			return
 		}
-		built = filepath.Join(dir, "faketool")
+		built = filepath.Join(dir, "faketool"+exeSuffix())
 		cmd := exec.Command("go", "build", "-o", built, "./testdata/faketool")
 		cmd.Dir = root()
 		cmd.Env = append(os.Environ(), "CGO_ENABLED=0")
@@ -107,7 +107,7 @@ func FakePS(t testing.TB) string {
 			psErr = err
 			return
 		}
-		psPath = filepath.Join(dir, "fakeps")
+		psPath = filepath.Join(dir, "fakeps"+exeSuffix())
 		cmd := exec.Command("go", "build", "-o", psPath, "./testdata/fakeps")
 		cmd.Dir = root()
 		cmd.Env = append(os.Environ(), "CGO_ENABLED=0")
@@ -119,4 +119,11 @@ func FakePS(t testing.TB) string {
 		t.Fatalf("fakeps: %v", psErr)
 	}
 	return psPath
+}
+
+func exeSuffix() string {
+	if runtime.GOOS == "windows" {
+		return ".exe"
+	}
+	return ""
 }

@@ -1,0 +1,22 @@
+{
+  "_comment": "Outils épinglés dans le bundle de la suite. Révisions des branches « suite » (PR ouvertes) tant que les outils n'ont pas publié de release avec la sous-commande suite.",
+  "tools": [
+    {"tool": "aplomb", "repo": "https://github.com/maxb1906/aplomb", "ref": "9acaa7b811a9888e3ef132e3c7a5cc93d6fbd2f6", "version": "2.0.0-suite.9acaa7b", "contract": "1",
+     "build": "make build-all VERSION={version}", "files": {"amd64": {"dist/aplomb-windows-amd64.exe": "aplomb.exe"}, "arm64": {"dist/aplomb-windows-arm64.exe": "aplomb.exe"}}},
+    {"tool": "arpent", "repo": "https://github.com/maxb1906/arpent", "ref": "716ba230c02519392e0f176ac529760bec4b37f6", "version": "1.0.0-suite.716ba23", "contract": "1",
+     "build": "make windows VERSION={version}", "files": {"amd64": {"dist/arpent-windows-amd64.exe": "arpent.exe"}},
+     "note": "pas de windows/arm64 (gopacket/pcap) : Arpent est grisé sur les cibles arm64"},
+    {"tool": "jalon", "repo": "https://github.com/maxb1906/jalon", "ref": "ea78d3f6f17a981259698438adc8976003cae483", "version": "1.1.0-suite.ea78d3f", "contract": "1",
+     "build": "make frontend winres windows/amd64 windows/arm64 VERSION={version}", "files": {"amd64": {"dist/jalon-windows-amd64.exe": "jalon.exe"}, "arm64": {"dist/jalon-windows-arm64.exe": "jalon.exe"}}},
+    {"tool": "releve", "repo": "https://github.com/maxb1906/releve", "ref": "60fef5ea0f168ce359aa5c742fcb2922483b88f0", "version": "1.0.0-suite.60fef5e", "contract": "1",
+     "build": "make build-all VERSION={version}", "files": {"amd64": {"dist/releve-windows-amd64.exe": "releve.exe"}, "arm64": {"dist/releve-windows-arm64.exe": "releve.exe"}}},
+    {"tool": "cadastre", "repo": "https://github.com/maxb1906/cadastre", "ref": "883b4e079f75f77954d787b2579d8add7bce0e46", "version": "1.0.0-suite.883b4e0", "contract": "1",
+     "build": "make build-all VERSION={version}", "files": {"amd64": {"dist/cadastre-windows-amd64.exe": "cadastre.exe"}, "arm64": {"dist/cadastre-windows-arm64.exe": "cadastre.exe"}}},
+    {"tool": "rodage", "repo": "https://github.com/maxb1906/rodage", "ref": "454a2e2a25c7f07b18b0a12e7344777be60d6fb4", "version": "1.0.0-suite.454a2e2", "contract": "1",
+     "build": "make build-all VERSION={version}", "files": {"amd64": {"dist/rodage-cli-windows-amd64.exe": "rodage-cli.exe", "dist/rodage-windows-amd64.exe": "rodage.exe"}, "arm64": {"dist/rodage-cli-windows-arm64.exe": "rodage-cli.exe", "dist/rodage-windows-arm64.exe": "rodage.exe"}}},
+    {"tool": "tamis", "repo": "https://github.com/maxb1906/tamis", "ref": "0a8162a439ddf037a36112d28b88680c73a1db8f", "version": "1.0.0-suite.0a8162a", "contract": "1",
+     "build": "make build-all VERSION={version}", "files": {"amd64": {"dist/tamis-windows-amd64.exe": "tamis.exe"}, "arm64": {"dist/tamis-windows-arm64.exe": "tamis.exe"}}},
+    {"tool": "scelle", "repo": "https://github.com/maxb1906/scelle", "ref": "f21550346d544c0a03d1af04de8d00a45bad6dc5", "version": "1.0.0-suite.f215503", "contract": "1",
+     "build": "make build-all VERSION={version}", "files": {"amd64": {"dist/scelle-windows-amd64.exe": "scelle.exe"}, "arm64": {"dist/scelle-windows-arm64.exe": "scelle.exe"}}}
+  ]
+}

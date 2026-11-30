@@ -63,8 +63,8 @@ winres:
 	go run ./tools/winres -version $(VERSION)
 
 ## bundle : bundle de la suite (console + outils épinglés + outils/manifest.json), voir tools/bundle
-bundle:
-	go run ./tools/bundle -version $(VERSION) -lock outils.lock.json -out bundle
+bundle: windows/amd64 windows/arm64
+	go run ./tools/bundle -version $(VERSION) -lock outils.lock.json -console $(DIST) -out bundle
 
 clean:
 	rm -rf $(DIST) bundle frontend/dist/assets frontend/dist/index.html cmd/geometre/rsrc_windows_*.syso

@@ -126,18 +126,19 @@ type Lock struct {
 	Tools []LockEntry `json:"tools"`
 }
 
-// LockEntry épingle un outil : dépôt, révision, version, contrat.
+// LockEntry épingle un outil : dépôt, révision, version, contrat, et la
+// commande qui le construit (exécutée à la racine du dépôt, {version}
+// remplacé) avec les fichiers produits par architecture (source → nom dans
+// outils/<arch>/).
 type LockEntry struct {
-	Tool     string   `json:"tool"`
-	Repo     string   `json:"repo"`
-	Ref      string   `json:"ref"`
-	Version  string   `json:"version"`
-	Contract string   `json:"contract"`
-	Package  string   `json:"package"` // paquet main à compiler
-	Tags     string   `json:"tags"`
-	LDFlags  string   `json:"ldflags"`
-	Frontend bool     `json:"frontend"`
-	Arches   []string `json:"arches"`
+	Tool     string                       `json:"tool"`
+	Repo     string                       `json:"repo"`
+	Ref      string                       `json:"ref"`
+	Version  string                       `json:"version"`
+	Contract string                       `json:"contract"`
+	Build    string                       `json:"build"`
+	Files    map[string]map[string]string `json:"files"`
+	Note     string                       `json:"note,omitempty"`
 }
 
 // ReadLock lit un fichier d'épinglage.

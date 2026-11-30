@@ -1,0 +1,49 @@
+# GoReleaser — publication de la console dans les GitHub Releases à chaque tag vX.Y.Z.
+# Le bundle de la suite (console + outils épinglés + outils/manifest.json) est
+# ajouté à la même release par le workflow Release (tools/bundle).
+version: 2
+project_name: geometre
+dist: dist-goreleaser
+
+before:
+  hooks:
+    # Fenêtre embarquée (frontend/dist) et ressources Windows (icône, manifeste, version).
+    - make frontend
+    - go run ./tools/winres -version {{ .Version }}
+
+builds:
+  - id: geometre
+    main: ./cmd/geometre
+    binary: geometre
+    env: [CGO_ENABLED=0]
+    flags: [-trimpath]
+    tags: [desktop, production]
+    ldflags: ["-s -w -X main.version={{ .Version }}"]
+    targets: [windows_amd64, windows_arm64]
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - id: geometre
+    ids: [geometre]
+    name_template: "geometre_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    formats: [zip]
+    files: [LICENSE, README.md, README.en.md]
+
+checksum:
+  name_template: SHA256SUMS
+  algorithm: sha256
+
+changelog:
+  use: github
+  sort: asc
+  filters:
+    exclude: ["^docs:", "^ci:"]
+
+release:
+  draft: false
+  prerelease: auto
+  name_template: "Géomètre {{ .Version }}"
+  footer: |
+    **Suite complète (recommandé)** : `geometre-suite_{{ .Version }}_windows_amd64.zip` (ou `windows_arm64`) contient la console, les outils épinglés des deux architectures et `outils/manifest.json`. Décompressez-le sur une clé USB et double-cliquez sur `geometre.exe`.
+    `geometre_{{ .Version }}_windows_<arch>.zip` ne contient que la console.
+    Les exécutables ne sont pas encore signés : SmartScreen peut afficher un avertissement, et un EDR peut bloquer l'exécution distante (voir le README). Vérifiez l'intégrité avec `SHA256SUMS` et `SHA256SUMS-suite`.
