@@ -7,7 +7,7 @@ const notAvailable = async (): Promise<never> => {
 }
 
 export const mock: Backend = {
-  Init: async () => ({ version: 'dev', lang: 'fr', langs: ['en', 'fr'], data_dir: 'geometre-data', tools_dir: 'outils', data_fallback: false, remote_supported: false, host: 'DEMO', running: false }),
+  Init: async () => ({ version: 'dev', lang: 'fr', langs: ['en', 'fr', 'nl'], data_dir: 'geometre-data', tools_dir: 'outils', data_fallback: false, remote_supported: false, host: 'DEMO', running: false }),
   Strings: async () => ({}),
   GetConfig: async () => ({ parallel: 8, issuer: {} }),
   SaveConfig: notAvailable,

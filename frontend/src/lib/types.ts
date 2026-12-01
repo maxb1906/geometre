@@ -1,5 +1,5 @@
 // Types échangés avec le backend Go (internal/gui).
-export type Text = { fr: string; en: string }
+export type Text = { fr: string; nl?: string; en: string }
 export type Status = 'ok' | 'warn' | 'fail' | 'partial' | 'error' | ''
 
 export type Init = {

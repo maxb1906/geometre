@@ -152,7 +152,7 @@
 <section class="card">
   <h2>{t('gui.targets.options')}</h2>
   <div class="grid3">
-    <label>{t('flag.run.report-lang')}<select bind:value={app.options.report_lang}><option value="">—</option><option value="fr">FR</option><option value="en">EN</option></select></label>
+    <label>{t('flag.run.report-lang')}<select bind:value={app.options.report_lang}><option value="">—</option><option value="fr">FR</option><option value="nl">NL</option><option value="en">EN</option></select></label>
     <label>{t('flag.run.parallel')}<input type="number" min="0" max="64" bind:value={app.options.parallel} /></label>
     <label class="check"><input type="checkbox" bind:checked={app.options.no_pdf} />{t('flag.run.no-pdf')}</label>
     <label class="check"><input type="checkbox" bind:checked={app.options.ntlm} />{t('flag.run.ntlm')}</label>

@@ -52,8 +52,8 @@
       <p class="small mut">{t('gui.settings.common_note')}</p>
       <label>{t('syn.technician')}<input bind:value={cfg.technician} /></label>
       <div class="grid2">
-        <label>{t('gui.settings.lang')}<select bind:value={cfg.lang}><option value="">—</option><option value="fr">FR</option><option value="en">EN</option></select></label>
-        <label>{t('flag.run.report-lang')}<select bind:value={cfg.report_lang}><option value="">—</option><option value="fr">FR</option><option value="en">EN</option></select></label>
+        <label>{t('gui.settings.lang')}<select bind:value={cfg.lang}><option value="">—</option><option value="fr">FR</option><option value="nl">NL</option><option value="en">EN</option></select></label>
+        <label>{t('flag.run.report-lang')}<select bind:value={cfg.report_lang}><option value="">—</option><option value="fr">FR</option><option value="nl">NL</option><option value="en">EN</option></select></label>
       </div>
       <h3>{t('gui.settings.issuer')}</h3>
       <div class="grid2">

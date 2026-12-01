@@ -12,11 +12,11 @@ export function t(key: string, vars: Record<string, string | number> = {}): stri
 
 export function tx(x: Text | undefined | null): string {
   if (!x) return ''
-  return (i18n.lang === 'en' ? x.en || x.fr : x.fr || x.en) || ''
+  return (i18n.lang === 'nl' ? x.nl || x.en || x.fr : i18n.lang === 'en' ? x.en || x.fr : x.fr || x.en) || ''
 }
 
 export function fmtDate(iso: string): string {
   const d = new Date(iso)
   if (isNaN(d.getTime())) return iso
-  return d.toLocaleString(i18n.lang === 'en' ? 'en-GB' : 'fr-BE', { dateStyle: 'short', timeStyle: 'short' })
+  return d.toLocaleString(i18n.lang === 'en' ? 'en-GB' : i18n.lang === 'nl' ? 'nl-BE' : 'fr-BE', { dateStyle: 'short', timeStyle: 'short' })
 }

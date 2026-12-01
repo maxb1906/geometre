@@ -16,6 +16,7 @@ import (
 // Langues prises en charge.
 const (
 	FR = "fr"
+	NL = "nl"
 	EN = "en"
 )
 
@@ -43,12 +44,14 @@ func Default() *Bundle {
 // T renvoie un traducteur pour lang (français par défaut).
 func T(lang string) *Translator { return Default().Translator(Norm(lang)) }
 
-// Norm ramène une langue à fr ou en ("" si inconnue).
+// Norm ramène une langue à fr, nl ou en ("" si inconnue).
 func Norm(lang string) string {
 	l := strings.ToLower(strings.TrimSpace(lang))
 	switch {
 	case strings.HasPrefix(l, "fr"):
 		return FR
+	case strings.HasPrefix(l, "nl"):
+		return NL
 	case strings.HasPrefix(l, "en"):
 		return EN
 	}

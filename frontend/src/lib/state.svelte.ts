@@ -61,8 +61,8 @@ export function applyEvent(e: RunEvent, lang: string) {
       if (x.type === 'finding') j.findings++
     }
     let line = ''
-    if (x.type === 'phase' && x.label) line = lang === 'en' ? x.label.en : x.label.fr
-    if (x.type === 'finding' && x.finding) line = '[' + x.finding.severity + '] ' + (lang === 'en' ? x.finding.title.en : x.finding.title.fr)
+    if (x.type === 'phase' && x.label) line = (lang === 'nl' ? x.label.nl || x.label.en : lang === 'en' ? x.label.en : x.label.fr) ?? ''
+    if (x.type === 'finding' && x.finding) line = '[' + x.finding.severity + '] ' + (lang === 'nl' ? x.finding.title.nl || x.finding.title.en : lang === 'en' ? x.finding.title.en : x.finding.title.fr)
     if (x.type === 'log' && (x.level === 'warn' || x.level === 'error')) line = x.msg || ''
     if (line) pushLog(`${e.machine || '·'} · ${e.tool}: ${line}`)
   }
