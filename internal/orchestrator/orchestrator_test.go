@@ -142,7 +142,7 @@ func TestDeadline(t *testing.T) {
 }
 
 func TestToolLang(t *testing.T) {
-	if ToolLang("1", "nl") != "en" || ToolLang("2", "nl") != "nl" || ToolLang("1", "fr") != "fr" {
+	if orchestrator.ToolLang("1", "nl") != "en" || orchestrator.ToolLang("2", "nl") != "nl" || orchestrator.ToolLang("1", "fr") != "fr" {
 		t.Fatal("langue transmise aux outils")
 	}
 }
