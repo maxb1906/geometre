@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 
-	sconfig "github.com/maxb1906/socle/config"
+	sconfig "github.com/maxb1906/socle/v2/config"
 
 	"github.com/maxb1906/geometre/internal/catalog"
 )

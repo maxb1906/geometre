@@ -15,7 +15,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/maxb1906/socle/suite"
+	"github.com/maxb1906/socle/v2/suite"
 	"gopkg.in/yaml.v3"
 
 	"github.com/maxb1906/geometre/assets"

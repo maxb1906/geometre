@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/maxb1906/socle/suite"
+	"github.com/maxb1906/socle/v2/suite"
 
 	"github.com/maxb1906/geometre/internal/bilan"
 	"github.com/maxb1906/geometre/internal/orchestrator"

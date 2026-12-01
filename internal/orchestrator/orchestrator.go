@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/maxb1906/socle/suite"
+	"github.com/maxb1906/socle/v2/suite"
 
 	"github.com/maxb1906/geometre/internal/catalog"
 	"github.com/maxb1906/geometre/internal/target"
@@ -285,7 +285,10 @@ func (o *Orchestrator) runJob(ctx context.Context, pl *Plan, m *Machine, s Sessi
 	}
 	j.Arch = tool.Arch
 	if tool.Entry != nil {
-		j.Version, j.SHA256 = tool.Entry.Version, tool.Entry.SHA256
+		j.Version, j.SHA256, j.Contract = tool.Entry.Version, tool.Entry.SHA256, tool.Entry.Contract
+	}
+	if tool.Manifest != nil && tool.Manifest.Contract != "" {
+		j.Contract = tool.Manifest.Contract
 	}
 	var tp *suite.Profile
 	if tool.Manifest != nil {
@@ -381,7 +384,7 @@ func (o *Orchestrator) collect(ctx context.Context, j *Job, exit int, runErr err
 
 // args construit la ligne de commande « suite run » d'une étape.
 func (o *Orchestrator) args(pl *Plan, j *Job) ([]string, error) {
-	args := []string{"suite", "run", "--profile", j.Step.Profile, "--lang", pl.Lang, "--report-lang", pl.ReportLang,
+	args := []string{"suite", "run", "--profile", j.Step.Profile, "--lang", ToolLang(j.Contract, pl.Lang), "--report-lang", ToolLang(j.Contract, pl.ReportLang),
 		"--deadline", j.Deadline.String(), "--events", "ndjson", "--run-id", pl.RunID}
 	if len(j.Params) > 0 {
 		args = append(args, "--params", "{{params}}")
@@ -428,4 +431,13 @@ func (o *Orchestrator) params(pl *Plan, j *Job, tp *suite.Profile) map[string]an
 		set("technician", r.Technician)
 	}
 	return out
+}
+
+// ToolLang adapte la langue transmise à un outil : un outil au contrat 1 ne
+// connaît que fr et en (néerlandais → anglais, comme le repli des textes).
+func ToolLang(contract, lang string) string {
+	if contract == "1" && lang == "nl" {
+		return "en"
+	}
+	return lang
 }

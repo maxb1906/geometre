@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/maxb1906/socle/suite"
+	"github.com/maxb1906/socle/v2/suite"
 
 	"github.com/maxb1906/geometre/internal/orchestrator"
 	"github.com/maxb1906/geometre/internal/target"

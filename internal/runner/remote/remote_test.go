@@ -9,8 +9,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/maxb1906/socle/suite"
-
 	"github.com/maxb1906/geometre/internal/catalog"
 	"github.com/maxb1906/geometre/internal/orchestrator"
 	"github.com/maxb1906/geometre/internal/profile"
@@ -18,6 +16,7 @@ import (
 	"github.com/maxb1906/geometre/internal/runner/remote"
 	"github.com/maxb1906/geometre/internal/target"
 	"github.com/maxb1906/geometre/internal/testkit"
+	"github.com/maxb1906/socle/v2/suite"
 )
 
 func setup(t *testing.T, keep bool) (*orchestrator.Orchestrator, string) {
@@ -25,7 +24,7 @@ func setup(t *testing.T, keep bool) (*orchestrator.Orchestrator, string) {
 	dir := testkit.Suite(t)
 	cat := catalog.Load(dir)
 	cat.GOOS = runtime.GOOS
-	cat.Probe(context.Background(), func(v string) bool { return v == "1" })
+	cat.Probe(context.Background(), suite.ContractAccepted)
 	data := t.TempDir()
 	remoteRoot := filepath.Join(t.TempDir(), "ProgramData", "Geometre")
 	r := &remote.Runner{Opt: remote.Options{Shell: []string{testkit.FakePS(t)}, WorkDir: filepath.Join(data, "w"), RemoteRoot: remoteRoot,

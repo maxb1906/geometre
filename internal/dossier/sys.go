@@ -3,7 +3,7 @@ package dossier
 import (
 	"os/user"
 
-	"github.com/maxb1906/socle/suite"
+	"github.com/maxb1906/socle/v2/suite"
 )
 
 func osName() string { return suite.CurrentHost().OS }

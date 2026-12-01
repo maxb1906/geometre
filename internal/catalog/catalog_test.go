@@ -9,9 +9,10 @@ import (
 
 	"github.com/maxb1906/geometre/internal/catalog"
 	"github.com/maxb1906/geometre/internal/testkit"
+	"github.com/maxb1906/socle/v2/suite"
 )
 
-func accept(v string) bool { return v == "1" }
+func accept(v string) bool { return suite.ContractAccepted(v) }
 
 func TestLoadProbeAndIntegrity(t *testing.T) {
 	dir := testkit.Suite(t, "aplomb", "releve", "rodage")

@@ -13,8 +13,6 @@ import (
 	"time"
 
 	"filippo.io/age"
-	sconfig "github.com/maxb1906/socle/config"
-
 	"github.com/maxb1906/geometre/internal/catalog"
 	"github.com/maxb1906/geometre/internal/dossier"
 	"github.com/maxb1906/geometre/internal/orchestrator"
@@ -22,6 +20,8 @@ import (
 	"github.com/maxb1906/geometre/internal/runner/local"
 	"github.com/maxb1906/geometre/internal/target"
 	"github.com/maxb1906/geometre/internal/testkit"
+	sconfig "github.com/maxb1906/socle/v2/config"
+	"github.com/maxb1906/socle/v2/suite"
 )
 
 // run exécute un bilan avec les outils factices (fixtures result.json).
@@ -30,7 +30,7 @@ func run(t *testing.T, id string, targets ...target.Target) *orchestrator.Plan {
 	dir := testkit.Suite(t)
 	cat := catalog.Load(dir)
 	cat.GOOS = runtime.GOOS
-	cat.Probe(context.Background(), func(v string) bool { return v == "1" })
+	cat.Probe(context.Background(), suite.ContractAccepted)
 	data := t.TempDir()
 	o := &orchestrator.Orchestrator{Catalog: cat, Local: &local.Runner{DataDir: func(tool string) string { return filepath.Join(data, tool) }, WorkDir: filepath.Join(data, "w")}}
 	ps, _ := profile.Builtin()

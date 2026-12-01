@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/maxb1906/socle/suite"
+	"github.com/maxb1906/socle/v2/suite"
 )
 
 // WriteHashes écrit annexes/empreintes.txt : le SHA-256 de chaque fichier du

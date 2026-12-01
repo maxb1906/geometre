@@ -18,9 +18,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/maxb1906/socle/suite"
+	"github.com/maxb1906/socle/v2/suite"
 
-	sconfig "github.com/maxb1906/socle/config"
+	sconfig "github.com/maxb1906/socle/v2/config"
 
 	"github.com/maxb1906/geometre/internal/catalog"
 	"github.com/maxb1906/geometre/internal/orchestrator"

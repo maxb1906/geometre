@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/maxb1906/socle/journal"
+	"github.com/maxb1906/socle/v2/journal"
 
 	"github.com/maxb1906/geometre/internal/orchestrator"
 )

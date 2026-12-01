@@ -8,7 +8,7 @@ import (
 	"strings"
 	"sync"
 
-	si18n "github.com/maxb1906/socle/i18n"
+	si18n "github.com/maxb1906/socle/v2/i18n/named"
 
 	"github.com/maxb1906/geometre/assets"
 )

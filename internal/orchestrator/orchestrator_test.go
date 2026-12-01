@@ -8,14 +8,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/maxb1906/socle/suite"
-
 	"github.com/maxb1906/geometre/internal/catalog"
 	"github.com/maxb1906/geometre/internal/orchestrator"
 	"github.com/maxb1906/geometre/internal/profile"
 	"github.com/maxb1906/geometre/internal/runner/local"
 	"github.com/maxb1906/geometre/internal/target"
 	"github.com/maxb1906/geometre/internal/testkit"
+	"github.com/maxb1906/socle/v2/suite"
 )
 
 func setup(t *testing.T) (*orchestrator.Orchestrator, *[]orchestrator.Event, *sync.Mutex) {
@@ -23,7 +22,7 @@ func setup(t *testing.T) (*orchestrator.Orchestrator, *[]orchestrator.Event, *sy
 	dir := testkit.Suite(t)
 	cat := catalog.Load(dir)
 	cat.GOOS = runtime.GOOS
-	cat.Probe(context.Background(), func(v string) bool { return v == "1" })
+	cat.Probe(context.Background(), suite.ContractAccepted)
 	data := t.TempDir()
 	var mu sync.Mutex
 	var evs []orchestrator.Event
@@ -139,5 +138,11 @@ func TestDeadline(t *testing.T) {
 	}
 	if d := orchestrator.Deadline(tp, nil, 5*time.Minute); d != 5*time.Minute {
 		t.Errorf("%s", d)
+	}
+}
+
+func TestToolLang(t *testing.T) {
+	if ToolLang("1", "nl") != "en" || ToolLang("2", "nl") != "nl" || ToolLang("1", "fr") != "fr" {
+		t.Fatal("langue transmise aux outils")
 	}
 }

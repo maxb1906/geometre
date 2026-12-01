@@ -13,7 +13,8 @@ import (
 	"strings"
 	"time"
 
-	sconfig "github.com/maxb1906/socle/config"
+	sconfig "github.com/maxb1906/socle/v2/config"
+	"github.com/maxb1906/socle/v2/suite"
 	"gopkg.in/yaml.v3"
 )
 
@@ -88,8 +89,10 @@ func (c *Config) Defaults() {
 	if c.Parallel > 64 {
 		c.Parallel = 64
 	}
-	if len(c.Contracts) == 0 {
-		c.Contracts = []string{"1"}
+	// Ancienne valeur par défaut (contrat 1 seul) : le contrat 2 s'y ajoute,
+	// sans quoi les outils migrés seraient tous grisés.
+	if len(c.Contracts) == 0 || len(c.Contracts) == 1 && c.Contracts[0] == "1" {
+		c.Contracts = append([]string(nil), suite.AcceptedContracts...)
 	}
 	if c.RemoteDir == "" || !strings.HasPrefix(strings.ToUpper(c.RemoteDir), `C:\`) {
 		c.RemoteDir = DefaultRemoteDir
@@ -147,7 +150,7 @@ issuer:
 parallel: 8       # machines traitées en parallèle
 tool_timeout: 0   # délai par outil (0 : selon le profil)
 budget: 0         # durée maximale d'un bilan (0 : aucune)
-contracts: ["1"]  # versions du contrat suite acceptées
+contracts: ["1", "2"]  # versions du contrat suite acceptées
 
 # Exécution distante (PowerShell Remoting)
 ntlm: false       # autoriser NTLM hors domaine (Kerberos sinon)

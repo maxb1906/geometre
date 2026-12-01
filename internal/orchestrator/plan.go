@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/maxb1906/socle/suite"
+	"github.com/maxb1906/socle/v2/suite"
 
 	"github.com/maxb1906/geometre/internal/profile"
 	"github.com/maxb1906/geometre/internal/target"
@@ -53,6 +53,7 @@ type Job struct {
 	Arch     string         `json:"arch,omitempty"`
 	Version  string         `json:"version,omitempty"`
 	SHA256   string         `json:"sha256,omitempty"`
+	Contract string         `json:"contract,omitempty"` // version du contrat de l'outil
 
 	State    string        `json:"state"`
 	Status   suite.Status  `json:"status,omitempty"`
