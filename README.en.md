@@ -1,14 +1,18 @@
 # Géomètre
 
-**The suite console**: a single entry point for Arpent, Aplomb, Jalon, Relevé, Cadastre, Rodage, Tamis, Scellé and Trousseau. You no longer run "a tool": you run **an assessment**, on **one or more machines**, in one click, and you get **one consolidated intervention file**.
+**Audit suite — network, Windows security, Active Directory, applications, storage.**
 
-[Version française](README.md)
+[Français](README.md) · **English** · [Nederlands](README.nl.md)
 
-- **Ready-to-run assessments**: workstation, network, domain, incident, comparison, hardware / stability (editable YAML profiles).
+Géomètre answers "**what state is this fleet in?**": the console brings together **Arpent** (network), **Aplomb** (Windows security), **Trousseau** (Active Directory, upcoming), **Relevé** (applications) and **Cadastre** (storage, read-only). You no longer run "a tool": you run **an assessment**, on **one or more machines**, in one click, and you get **one consolidated intervention file**.
+
+> **Three suites, one engine** (December 2026 reorganisation): Géomètre (audit), [Casse](https://github.com/maxb1906/casse) (troubleshooting: Jalon, Tamis, Rodage moved there) and [Établi](https://github.com/maxb1906/etabli) (intervention: Scellé and the Incident assessment moved there) are three editions of the common console engine [`socle/console`](https://github.com/maxb1906/socle). A console also uses the other suites' tools present in `outils/`: the **`suite-complete`** bundle contains them all.
+
+- **Ready-to-run assessments**: workstation, network, domain, comparison, fleet compliance (editable YAML profiles).
 - **Local and remote**: the current machine or other machines of the network, through PowerShell Remoting (WinRM) with the technician's Windows session (Kerberos). No agent, no service installed, nothing left on the targets.
 - **Intervention file**: HTML, PDF and Markdown synthesis (overall verdict, machines × domains traffic lights, top 10 findings, summaries, gaps), ticket summary, native reports of every tool, hash-chained action log and SHA-256 hashes.
-- **Read-only**: the console never runs any remediation (neither Aplomb's script nor Cadastre's cleanup).
-- Windows window (Wails) **and** full command line; French and English; Windows amd64 and arm64; GPL-3.0.
+- **Read-only**: the console never runs any remediation (not Aplomb's script; Cadastre itself is read-only, clean-up goes through Purge in Établi).
+- Windows window (Wails) **and** full command line; French, Dutch and English; Windows amd64 and arm64; GPL-3.0.
 
 ## Getting started
 
@@ -26,12 +30,13 @@ Without the WebView2 runtime (Windows Server 2016 to 2022) the window does not o
 
 | Assessment | Tools (order) | Targets | Duration |
 |---|---|---|---|
-| **Workstation** (`bilan-poste`) | Aplomb → Relevé → Cadastre (summary) → Rodage (inventory) → Jalon | 1 to N workstations | 3 to 6 min / machine |
-| **Network** (`bilan-reseau`) | Arpent (subnet) → multi-target Jalon | current machine or site probe | 5 to 15 min |
+| **Workstation** (`bilan-poste`) | Aplomb → Relevé → Cadastre (summary) | 1 to N workstations | 2 to 5 min / machine |
+| **Network** (`bilan-reseau`) | Arpent (subnet) | current machine or site probe | 4 to 12 min |
 | **Domain** (`bilan-domaine`) | Trousseau (once, from the console) → Aplomb on DCs → Arpent | domain + DCs | 10 to 20 min |
-| **Incident** (`incident`) | **Scellé first** → Tamis 5 min → Aplomb → Relevé | suspect machine | 10 to 15 min |
 | **Comparison** (`comparaison`) | Relevé on A and B → differences | exactly 2 machines | 2 to 4 min |
-| **Hardware / stability** (`materiel`) | Rodage inventory + stress | **local only**, explicit confirmation | as chosen |
+| **Fleet compliance** (`conformite-parc`) | Équerre (Établi suite, read-only) when present in `outils/` | 1 to N workstations | 1 to 3 min / machine |
+
+Incident (Scellé → Tamis → Aplomb → Relevé) now lives in **Établi**; Hardware / stability (Rodage) in **Casse**.
 
 Profiles live in `geometre-data/profils/*.yaml`; their parameters can be overridden at launch: `--param jalon.cibles=https://erp.example.com`, `--param tamis.duree=10m`, `--param arpent.range=10.0.0.0/24`.
 
@@ -52,7 +57,7 @@ geometre version
 
 Use `--lang en` for English output. Targets: `local`, NetBIOS or DNS names, IP addresses, ranges `10.0.0.10-20`, prefixes `/24` to `/32`. Useful `run` options: `--yes`, `--ntlm` (machines outside the domain), `--credential DOMAIN\user` (password prompted without echo, kept in memory only), `--parallel 8`, `--report-lang en`, `--no-pdf`, `--keep-remote`.
 
-**Exit codes** (those of the suite contract): `0` OK, `1` warnings, `2` critical issues, `3` usage or execution error, `4` interrupted — computed on the worst result of the assessment.
+**Exit codes** (suite contract v2): `0` OK, `1` warnings, `2` critical issues, `3` execution error (including a blocked assessment), `4` interrupted, `6` refused (confirmation), `7` usage error — computed on the worst result of the assessment. *Change since 1.x: a usage error used to return 3.*
 
 ## Remote execution
 
@@ -64,11 +69,11 @@ Everything lives next to the executable (`geometre-data/`): configuration, profi
 
 ## Suite contract
 
-Each tool implements `suite info --json` and `suite run` ([contract v1 and conformance kit](https://github.com/maxb1906/socle/blob/main/CONTRACT.md), module `github.com/maxb1906/socle`).
+Each tool implements `suite info --json` and `suite run` ([contract v2 and conformance kit](https://github.com/maxb1906/socle/blob/main/CONTRACT.md), module `github.com/maxb1906/socle/v2`): NDJSON events, `result.json` v2 (FR/NL/EN findings, journal, ticket summary), exit codes 0 to 8. Tools still on contract 1 remain accepted.
 
 ## Building
 
-Requirements: [Go](https://go.dev/dl/) (version from `go.mod`) and Node.js LTS. No CGO.
+Requirements: [Go](https://go.dev/dl/) (version from `go.mod`). No CGO. This repository only holds the edition (catalogue, `profils/`, branding); the engine, the window and the bundle tool live in [`socle/console`](https://github.com/maxb1906/socle).
 
 ```sh
 make test && make vet && make build-all

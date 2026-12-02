@@ -1,14 +1,18 @@
 # Géomètre
 
-**La console de la suite** : un point d'entrée unique pour Arpent, Aplomb, Jalon, Relevé, Cadastre, Rodage, Tamis, Scellé et Trousseau. On ne lance plus « un outil » : on lance **un bilan**, sur **une ou plusieurs machines**, en un clic, et on obtient **un dossier d'intervention** consolidé.
+**Suite d'audit — réseau, sécurité Windows, Active Directory, applicatif, stockage.**
 
-[English version](README.en.md)
+**Français** · [English](README.en.md) · [Nederlands](README.nl.md)
 
-- **Bilans prêts à lancer** : Bilan poste, Bilan réseau, Bilan domaine, Incident, Comparaison, Matériel / stabilité (profils YAML modifiables).
+Géomètre répond à « **dans quel état est ce parc ?** » : la console fédère **Arpent** (réseau), **Aplomb** (sécurité Windows), **Trousseau** (Active Directory, à venir), **Relevé** (applicatif) et **Cadastre** (stockage, lecture seule). On ne lance plus « un outil » : on lance **un bilan**, sur **une ou plusieurs machines**, en un clic, et on obtient **un dossier d'intervention** consolidé.
+
+> **Trois suites, un même moteur** (réorganisation de décembre 2026) : Géomètre (audit), [Casse](https://github.com/maxb1906/casse) (dépannage : Jalon, Tamis, Rodage y sont passés) et [Établi](https://github.com/maxb1906/etabli) (intervention : Scellé et le bilan Incident y sont passés) sont trois éditions du moteur de console commun [`socle/console`](https://github.com/maxb1906/socle). Une console utilise aussi les outils des autres suites présents dans `outils/` : le bundle **`suite-complete`** les réunit tous.
+
+- **Bilans prêts à lancer** : Bilan poste, Bilan réseau, Bilan domaine, Comparaison, Conformité de parc (profils YAML modifiables).
 - **Local et distant** : la machine courante ou d'autres machines du réseau, par PowerShell Remoting (WinRM) avec la session Windows du technicien (Kerberos). Aucun agent, aucun service installé, rien ne reste sur les cibles.
 - **Dossier d'intervention** : synthèse HTML, PDF et Markdown (verdict global, feux machines × domaines, top 10 des points d'attention, résumés, lacunes), résumé ticket, rapports natifs de chaque outil, journal des actions chaîné et empreintes SHA-256.
-- **Lecture seule** : la console n'exécute jamais de remédiation (ni le script d'Aplomb, ni le nettoyage de Cadastre).
-- Fenêtre Windows (Wails) **et** ligne de commande complète ; français et anglais ; Windows amd64 et arm64 ; GPL-3.0.
+- **Lecture seule** : la console n'exécute jamais de remédiation (ni le script d'Aplomb ; Cadastre est lui-même en lecture seule, le nettoyage passe par Purge dans Établi).
+- Fenêtre Windows (Wails) **et** ligne de commande complète ; français, néerlandais et anglais ; Windows amd64 et arm64 ; GPL-3.0.
 
 ## Démarrage
 
@@ -26,12 +30,13 @@ Sans le composant WebView2 (Windows Server 2016 à 2022), la fenêtre ne s'ouvre
 
 | Bilan | Outils (ordre) | Cibles | Durée |
 |---|---|---|---|
-| **Bilan poste** | Aplomb → Relevé → Cadastre (résumé) → Rodage (inventaire) → Jalon | 1 à N postes | 3 à 6 min / poste |
-| **Bilan réseau** | Arpent (sous-réseau) → Jalon multi-cibles | machine courante ou sonde de site | 5 à 15 min |
+| **Bilan poste** | Aplomb → Relevé → Cadastre (résumé) | 1 à N postes | 2 à 5 min / poste |
+| **Bilan réseau** | Arpent (sous-réseau) | machine courante ou sonde de site | 4 à 12 min |
 | **Bilan domaine** | Trousseau (une fois, depuis la console) → Aplomb sur les DC → Arpent | domaine + DC | 10 à 20 min |
-| **Incident** | **Scellé en premier** → Tamis 5 min → Aplomb → Relevé | machine suspecte | 10 à 15 min |
 | **Comparaison** | Relevé sur A et B → différences | exactement 2 machines | 2 à 4 min |
-| **Matériel / stabilité** | Rodage inventaire + stress | **local uniquement**, confirmation explicite | selon la durée |
+| **Conformité de parc** | Équerre (suite Établi, en lecture seule) si présent dans `outils/` | 1 à N postes | 1 à 3 min / poste |
+
+Incident (Scellé → Tamis → Aplomb → Relevé) est désormais dans **Établi** ; Matériel / stabilité (Rodage) dans **Casse**.
 
 Les profils sont dans `geometre-data/profils/*.yaml` (copiés au premier lancement, jamais écrasés ensuite) ; leurs paramètres se surchargent au lancement : `--param jalon.cibles=https://erp.client.local,smtp://mail.client.local`, `--param tamis.duree=10m`, `--param arpent.range=10.0.0.0/24`.
 
@@ -54,7 +59,7 @@ geometre version
 
 Cibles : `local`, noms NetBIOS ou DNS, adresses IP, plages `10.0.0.10-20`, préfixes `/24` à `/32`. Options utiles de `run` : `--yes` (l'écran de confirmation reste affiché), `--ntlm` (postes hors domaine), `--credential DOMAINE\utilisateur` (mot de passe demandé sans écho, gardé en mémoire uniquement), `--parallel 8`, `--report-lang en`, `--no-pdf`, `--keep-remote` (débogage).
 
-**Codes de sortie** (ceux du contrat suite) : `0` OK, `1` avertissements, `2` problèmes critiques, `3` erreur d'utilisation ou d'exécution, `4` interrompu — calculés sur le pire résultat du bilan.
+**Codes de sortie** (contrat suite v2) : `0` OK, `1` avertissements, `2` problèmes critiques, `3` erreur d'exécution (dont bilan bloqué), `4` interrompu, `6` refusé (confirmation), `7` mauvaise utilisation — calculés sur le pire résultat du bilan. *Changement depuis la 1.x : une erreur d'utilisation renvoyait 3.*
 
 ## Exécution distante
 
@@ -93,17 +98,17 @@ Rien n'est écrit ailleurs (ni registre, ni `%APPDATA%`) ; sur un support en lec
 
 ## Contrat suite
 
-Chaque outil implémente `suite info --json` et `suite run` ([contrat v1 et kit de conformité](https://github.com/maxb1906/socle/blob/main/CONTRACT.md), module `github.com/maxb1906/socle`) : aucune interface, événements NDJSON, `result.json` commun, rien en dehors de `--out` et `--data`, délai respecté, codes 0 à 4. La console ne connaît rien d'autre des outils ; un outil non conforme ou hors de la plage de contrat acceptée est grisé.
+Chaque outil implémente `suite info --json` et `suite run` ([contrat v2 et kit de conformité](https://github.com/maxb1906/socle/blob/main/CONTRACT.md), module `github.com/maxb1906/socle/v2`) : aucune interface, événements NDJSON, `result.json` v2 (constats FR/NL/EN, journal, résumé ticket), rien en dehors de `--out` et `--data`, délai respecté, codes 0 à 8. Les outils encore au contrat 1 restent acceptés. La console ne connaît rien d'autre des outils ; un outil non conforme ou hors de la plage de contrat acceptée est grisé.
 
 ## Compilation
 
-Prérequis : [Go](https://go.dev/dl/) (version de `go.mod`) et Node.js LTS (fenêtre Svelte). Aucun CGO.
+Prérequis : [Go](https://go.dev/dl/) (version de `go.mod`). Aucun CGO. Ce dépôt ne contient que l'édition (catalogue, `profils/`, marque) ; le moteur, la fenêtre et l'outil de bundle sont dans [`socle/console`](https://github.com/maxb1906/socle).
 
 ```sh
-make test        # tests (détecteur de courses), avec des outils factices et des fixtures result.json
+make test        # profils de l'édition (les tests du moteur sont dans le socle)
 make vet         # Linux et Windows amd64/arm64 (balises desktop,production)
 make build-all   # dist/geometre-windows-{amd64,arm64}.exe (+ linux pour la devbox)
-make bundle      # bundle de la suite : outils clonés et construits aux révisions de outils.lock.json
+make bundle      # bundle de la suite : outils clonés et construits aux révisions de outils.lock.json (outil bundle du socle)
 ```
 
 La CI exécute réellement le **Bilan poste en local sur un runner Windows** avec les outils du bundle, ouvre la fenêtre, vérifie la syntaxe du script de session distante sous PowerShell 5.1 et 7, et tente un bilan distant sur `localhost`. Le protocole de validation du mode distant sur un vrai domaine est dans [docs/LAB.md](docs/LAB.md). Cadrage et journal des décisions : [docs/STRUCTURE.md](docs/STRUCTURE.md).
