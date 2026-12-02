@@ -1,0 +1,11 @@
+# Conformité de parc (édition Audit) : Équerre en lecture seule, s'il est présent dans outils\.
+id: conformite-parc
+order: 5
+label: {fr: "Conformité de parc", nl: "Conformiteit van het park", en: "Fleet compliance"}
+description:
+  fr: "Équerre (suite Établi) en lecture seule sur chaque poste, d'après un profil de conformité. Grisé si Équerre n'est pas dans outils\\."
+  nl: "Équerre (suite Établi) alleen-lezen op elke werkpost, volgens een conformiteitsprofiel. Grijs als Équerre niet in outils\\ staat."
+  en: "Équerre (Établi suite) read-only on each workstation, against a compliance profile. Greyed out if Équerre is not in outils\\."
+duration: {min: 60, max: 180}
+steps:
+  - {tool: equerre, profile: conformite, params: {profil: base-entreprise}}

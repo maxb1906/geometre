@@ -1,0 +1,13 @@
+# Bilan poste (édition Audit) : sécurité, applicatif et stockage d'un ou plusieurs postes.
+id: bilan-poste
+order: 1
+label: {fr: "Bilan poste", nl: "Overzicht werkpost", en: "Workstation assessment"}
+description:
+  fr: "Aplomb (sécurité Windows), Relevé (applicatif) puis Cadastre (stockage, résumé sans nettoyage) sur chaque poste."
+  nl: "Aplomb (Windows-beveiliging), Relevé (toepassingen) en daarna Cadastre (opslag, samenvatting zonder opruimen) op elke werkpost."
+  en: "Aplomb (Windows security), Relevé (applications) then Cadastre (storage, summary without clean-up) on each workstation."
+duration: {min: 150, max: 300}
+steps:
+  - {tool: aplomb, profile: rapide}
+  - {tool: releve, profile: rapide}
+  - {tool: cadastre, profile: resume}

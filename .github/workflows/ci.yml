@@ -22,13 +22,6 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - uses: actions/setup-node@v6
-        with:
-          node-version: lts/*
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      # Fenêtre embarquée (frontend/dist) : vérifiée par svelte-check puis compilée.
-      - run: make frontend
       - name: gofmt
         if: runner.os == 'Linux'
         run: make fmt-check
@@ -56,11 +49,6 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - uses: actions/setup-node@v6
-        with:
-          node-version: lts/*
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
       - run: make build-all
       - name: SHA-256
         run: cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
@@ -87,15 +75,12 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - uses: actions/setup-node@v6
-        with:
-          node-version: lts/*
       - uses: actions/download-artifact@v8
         with:
           name: geometre-binaries
           path: dist
       - name: Construction des outils épinglés (outils.lock.json) et du bundle
-        run: go run ./tools/bundle -version ci -lock outils.lock.json -console dist -out bundle
+        run: go run github.com/maxb1906/socle/v2/console/cmd/bundle -version ci -lock outils.lock.json -console dist -out bundle
       - uses: actions/upload-artifact@v7
         with:
           name: geometre-suite
@@ -187,25 +172,6 @@ jobs:
             ./dist/geometre-windows-amd64.exe --data "$env:RUNNER_TEMP\cli-data" @a
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
-
-  powershell:
-    name: Script de session distante (syntaxe PowerShell 5.1 et 7)
-    runs-on: windows-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v7
-      - name: Analyse (Windows PowerShell 5.1)
-        shell: powershell
-        run: |
-          $errs = $null
-          [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path internal/runner/remote/session.ps1), [ref]$null, [ref]$errs)
-          if ($errs.Count) { $errs | Format-List; exit 1 }
-      - name: Analyse (PowerShell 7)
-        shell: pwsh
-        run: |
-          $errs = $null
-          [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path internal/runner/remote/session.ps1), [ref]$null, [ref]$errs)
-          if ($errs.Count) { $errs | Format-List; exit 1 }
 
   remote-localhost:
     name: Mode distant sur localhost (WinRM, indicatif)

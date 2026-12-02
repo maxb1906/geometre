@@ -1,14 +1,13 @@
 # GoReleaser — publication de la console dans les GitHub Releases à chaque tag vX.Y.Z.
 # Le bundle de la suite (console + outils épinglés + outils/manifest.json) est
-# ajouté à la même release par le workflow Release (tools/bundle).
+# ajouté à la même release par le workflow Release (outil bundle du socle).
 version: 2
 project_name: geometre
 dist: dist-goreleaser
 
 before:
   hooks:
-    # Fenêtre embarquée (frontend/dist) et ressources Windows (icône, manifeste, version).
-    - make frontend
+    # Ressources Windows (icône, manifeste, version) ; la fenêtre est dans le socle.
     - go run ./tools/winres -version {{ .Version }}
 
 builds:

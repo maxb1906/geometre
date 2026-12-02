@@ -18,10 +18,6 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - uses: actions/setup-node@v6
-        with:
-          node-version: lts/*
-      - run: make frontend
       - run: go vet ./... && go test ./...
       - uses: goreleaser/goreleaser-action@v7
         with:
@@ -35,6 +31,6 @@ jobs:
         run: |
           V="${GITHUB_REF_NAME#v}"
           make windows/amd64 windows/arm64 VERSION="$V"
-          go run ./tools/bundle -version "$V" -lock outils.lock.json -console dist -out bundle
+          go run github.com/maxb1906/socle/v2/console/cmd/bundle -version "$V" -lock outils.lock.json -console dist -out bundle
           cp bundle/SHA256SUMS bundle/SHA256SUMS-suite
           gh release upload "$GITHUB_REF_NAME" bundle/geometre-suite_*.zip bundle/SHA256SUMS-suite --clobber --repo "$GITHUB_REPOSITORY"
