@@ -27,9 +27,12 @@
    "files": {
     "amd64": {
      "dist/arpent-windows-amd64.exe": "arpent.exe"
+    },
+    "arm64": {
+     "dist/arpent-windows-arm64.exe": "arpent.exe"
     }
    },
-   "note": "pas de windows/arm64 (gopacket/pcap) : Arpent est grisé sur les cibles arm64"
+   "note": "windows/arm64 : mode avancé Npcap indisponible (gopacket/pcap), le reste est identique"
   },
   {
    "tool": "trousseau",

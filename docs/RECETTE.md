@@ -6,7 +6,7 @@ Le protocole complet du mode distant reste [LAB.md](LAB.md). Ici : ce qui change
 | # | Vérification | Attendu | État |
 |---|---|---|---|
 | G1 | Bundle `geometre-suite_2.0.0_windows_amd64.zip` extrait ; double-clic sur `geometre.exe` | Fenêtre « Géomètre · Audit », sous-titre « Suite d'audit — … » sur l'accueil, console noire masquée ; FR / NL / EN | ☐ |
-| G2 | Onglet Outils, « Vérifier » (ou `geometre tools --verify`) | Aplomb, Arpent (amd64), Trousseau, Relevé, Cadastre : intègres et conformes au contrat 2 (versions 3.0.0, 1.0.0, 1.0.0, 1.1.0, 2.0.0) | ☐ |
+| G2 | Onglet Outils, « Vérifier » (ou `geometre tools --verify`) | Aplomb, Arpent, Trousseau, Relevé, Cadastre : intègres et conformes au contrat 2 (versions 3.0.0, 1.0.0, 1.0.0, 1.1.0, 2.0.0), en amd64 **et en arm64** (Arpent arm64 : mode avancé Npcap indisponible, raison affichée) | ☐ |
 | G3 | **Bilan poste** sur la machine locale | Aplomb → Relevé → Cadastre (résumé), suivi en direct, dossier d'intervention (synthèse HTML/PDF, ticket, rapports), verdict | ☐ |
 | G4 | Bilan réseau ; Comparaison (deux machines du lab, voir LAB.md) | Arpent seul ; Relevé A/B puis rapport des différences | ☐ |
 | G5 | Bundle `suite-complete` : **Conformité de parc** depuis `geometre.exe` | Équerre (suite Établi) exécuté en lecture seule, PV dans le dossier ; outils des autres suites marqués « outil de la suite … » | ☐ |

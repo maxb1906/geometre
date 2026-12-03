@@ -39,7 +39,7 @@ Sur `DC01`, une GPO « Géomètre — WinRM » liée à l'OU des postes et serve
 Sur `PC01`, session `LAB\tech` :
 
 1. Copier la release `geometre-suite_<version>_windows_amd64.zip`, la décompresser dans `C:\Lab\Geometre` (ou sur une clé USB) ; vérifier `SHA256SUMS-suite`.
-2. `geometre.exe tools --verify` : tous les outils « prêt » (Trousseau compris), Arpent absent en arm64.
+2. `geometre.exe tools --verify` : tous les outils « prêt » (Trousseau compris), y compris Arpent en arm64 (sans mode avancé Npcap).
 3. Remplir `geometre-data\config.yaml` : technicien, émetteur, `scelle_recipients` (clé publique age du lab).
 
 ### 1.3 Antivirus et EDR
