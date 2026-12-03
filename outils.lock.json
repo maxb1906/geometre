@@ -32,6 +32,22 @@
    "note": "pas de windows/arm64 (gopacket/pcap) : Arpent est grisé sur les cibles arm64"
   },
   {
+   "tool": "trousseau",
+   "repo": "https://github.com/maxb1906/trousseau",
+   "ref": "v1.0.0",
+   "version": "1.0.0",
+   "contract": "2",
+   "build": "make build-all VERSION={version}",
+   "files": {
+    "amd64": {
+     "dist/trousseau-windows-amd64.exe": "trousseau.exe"
+    },
+    "arm64": {
+     "dist/trousseau-windows-arm64.exe": "trousseau.exe"
+    }
+   }
+  },
+  {
    "tool": "releve",
    "repo": "https://github.com/maxb1906/releve",
    "ref": "v1.1.0",

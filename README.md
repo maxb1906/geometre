@@ -4,7 +4,7 @@
 
 **Français** · [English](README.en.md) · [Nederlands](README.nl.md)
 
-Géomètre répond à « **dans quel état est ce parc ?** » : la console fédère **Arpent** (réseau), **Aplomb** (sécurité Windows), **Trousseau** (Active Directory, à venir), **Relevé** (applicatif) et **Cadastre** (stockage, lecture seule). On ne lance plus « un outil » : on lance **un bilan**, sur **une ou plusieurs machines**, en un clic, et on obtient **un dossier d'intervention** consolidé.
+Géomètre répond à « **dans quel état est ce parc ?** » : la console fédère **Arpent** (réseau), **Aplomb** (sécurité Windows), **Trousseau** (Active Directory), **Relevé** (applicatif) et **Cadastre** (stockage, lecture seule). On ne lance plus « un outil » : on lance **un bilan**, sur **une ou plusieurs machines**, en un clic, et on obtient **un dossier d'intervention** consolidé.
 
 > **Trois suites, un même moteur** (réorganisation de décembre 2026) : Géomètre (audit), [Casse](https://github.com/maxb1906/casse) (dépannage : Jalon, Tamis, Rodage y sont passés) et [Établi](https://github.com/maxb1906/etabli) (intervention : Scellé et le bilan Incident y sont passés) sont trois éditions du moteur de console commun [`socle/console`](https://github.com/maxb1906/socle). Une console utilise aussi les outils des autres suites présents dans `outils/` : le bundle **`suite-complete`** les réunit tous.
 

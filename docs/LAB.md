@@ -39,7 +39,7 @@ Sur `DC01`, une GPO « Géomètre — WinRM » liée à l'OU des postes et serve
 Sur `PC01`, session `LAB\tech` :
 
 1. Copier la release `geometre-suite_<version>_windows_amd64.zip`, la décompresser dans `C:\Lab\Geometre` (ou sur une clé USB) ; vérifier `SHA256SUMS-suite`.
-2. `geometre.exe tools --verify` : tous les outils « prêt » (Trousseau absent tant qu'il n'est pas publié), Arpent absent en arm64.
+2. `geometre.exe tools --verify` : tous les outils « prêt » (Trousseau compris), Arpent absent en arm64.
 3. Remplir `geometre-data\config.yaml` : technicien, émetteur, `scelle_recipients` (clé publique age du lab).
 
 ### 1.3 Antivirus et EDR
@@ -107,7 +107,7 @@ Attendu : confirmation explicite demandée (forensic à distance) ; **Scellé ex
 
 ### Cas 8 — Bilan domaine et imports
 
-1. Sur `PC01`, `trousseau export` (quand Trousseau sera publié) puis `geometre targets import trousseau export.json --ou "OU=Postes" --save Postes --client LAB --site Siège`.
+1. Sur `PC01`, `trousseau export` (Trousseau 1.0.0, livré dans le bundle) puis `geometre targets import trousseau export.json --ou "OU=Postes" --save Postes --client LAB --site Siège`.
 2. `arpent` sur le sous-réseau du lab, export JSON, `geometre targets import arpent …`.
 3. `geometre run --profile bilan-domaine --target DC01 …` : Trousseau une seule fois depuis la console, Aplomb sur `DC01` avec le profil `dc`, Arpent depuis `DC01` (sonde : trafic signalé à la confirmation).
 
@@ -139,7 +139,7 @@ Sur `PC01` en local : `geometre run --profile materiel` (confirmation explicite,
 | 10 | | | | | | | |
 | 11 | | | | | | | |
 
-Le jalon 11 est coché dans `docs/STRUCTURE.md` quand les cas 1 à 7, 9 et 11 sont conformes (le cas 8 attend Trousseau, le cas 10 la signature), avec une ligne datée au journal des décisions résumant les écarts.
+Le jalon 11 est coché dans `docs/STRUCTURE.md` quand les cas 1 à 7, 9 et 11 sont conformes (le cas 8 est désormais jouable avec Trousseau 1.0.0 ; le cas 10 attend la signature), avec une ligne datée au journal des décisions résumant les écarts.
 
 ## 4. Points à surveiller (non vérifiables sur la devbox)
 

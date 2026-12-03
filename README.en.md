@@ -4,7 +4,7 @@
 
 [Français](README.md) · **English** · [Nederlands](README.nl.md)
 
-Géomètre answers "**what state is this fleet in?**": the console brings together **Arpent** (network), **Aplomb** (Windows security), **Trousseau** (Active Directory, upcoming), **Relevé** (applications) and **Cadastre** (storage, read-only). You no longer run "a tool": you run **an assessment**, on **one or more machines**, in one click, and you get **one consolidated intervention file**.
+Géomètre answers "**what state is this fleet in?**": the console brings together **Arpent** (network), **Aplomb** (Windows security), **Trousseau** (Active Directory), **Relevé** (applications) and **Cadastre** (storage, read-only). You no longer run "a tool": you run **an assessment**, on **one or more machines**, in one click, and you get **one consolidated intervention file**.
 
 > **Three suites, one engine** (December 2026 reorganisation): Géomètre (audit), [Casse](https://github.com/maxb1906/casse) (troubleshooting: Jalon, Tamis, Rodage moved there) and [Établi](https://github.com/maxb1906/etabli) (intervention: Scellé and the Incident assessment moved there) are three editions of the common console engine [`socle/console`](https://github.com/maxb1906/socle). A console also uses the other suites' tools present in `outils/`: the **`suite-complete`** bundle contains them all.
 

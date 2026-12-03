@@ -4,7 +4,7 @@
 
 [Français](README.md) · [English](README.en.md) · **Nederlands**
 
-Géomètre beantwoordt de vraag "**in welke staat is dit park?**": de console brengt **Arpent** (netwerk), **Aplomb** (Windows-beveiliging), **Trousseau** (Active Directory, in voorbereiding), **Relevé** (toepassingen) en **Cadastre** (opslag, alleen-lezen) samen. U start niet langer "een hulpmiddel" maar **een overzicht**, op **één of meer machines**, met één klik, en krijgt **één interventiedossier**.
+Géomètre beantwoordt de vraag "**in welke staat is dit park?**": de console brengt **Arpent** (netwerk), **Aplomb** (Windows-beveiliging), **Trousseau** (Active Directory), **Relevé** (toepassingen) en **Cadastre** (opslag, alleen-lezen) samen. U start niet langer "een hulpmiddel" maar **een overzicht**, op **één of meer machines**, met één klik, en krijgt **één interventiedossier**.
 
 > **Drie suites, één motor** (reorganisatie december 2026): Géomètre (audit), [Casse](https://github.com/maxb1906/casse) (probleemoplossing: Jalon, Tamis en Rodage zijn daarheen verhuisd) en [Établi](https://github.com/maxb1906/etabli) (interventie: Scellé en het Incident-overzicht) zijn drie edities van de gemeenschappelijke consolemotor [`socle/console`](https://github.com/maxb1906/socle). Een console gebruikt ook de hulpmiddelen van de andere suites die in `outils/` staan: de bundel **`suite-complete`** bevat ze allemaal.
 
