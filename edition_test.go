@@ -13,7 +13,8 @@ import (
 // outils connus du registre des suites.
 func TestEditionProfiles(t *testing.T) {
 	ed := Edition("test")
-	want := map[string]bool{"bilan-poste": true, "bilan-reseau": true, "bilan-domaine": true, "comparaison": true, "conformite-parc": true}
+	want := map[string]bool{"bilan-poste": true, "bilan-reseau": true, "bilan-domaine": true, "comparaison": true, "conformite-parc": true,
+		"bilan-cloud": true, "bilan-sauvegardes": true, "bilan-partages": true}
 	files, _ := fs.Glob(ed.Profiles, "*.yaml")
 	if len(files) != len(want) {
 		t.Fatalf("profils : %v", files)
@@ -38,7 +39,7 @@ func TestEditionProfiles(t *testing.T) {
 			}
 		}
 	}
-	if !ed.Remote || ed.Own("rodage") || !ed.Own("cadastre") {
+	if !ed.Remote || ed.Own("rodage") || !ed.Own("cadastre") || !ed.Own("faitage") || !ed.Own("huisserie") {
 		t.Error("catalogue ou politique distante")
 	}
 }

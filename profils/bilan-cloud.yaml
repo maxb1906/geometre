@@ -1,0 +1,12 @@
+# Bilan cloud (édition Audit) : tenant Microsoft 365 / Entra ID, analysé une
+# fois depuis la console à partir du relevé collecté par « faitage audit ».
+id: bilan-cloud
+order: 6
+label: {fr: "Bilan Microsoft 365", nl: "Overzicht Microsoft 365", en: "Microsoft 365 assessment"}
+description:
+  fr: "Faîtage : MFA, accès conditionnel, rôles, transferts de courriel, partage externe, invités et licences, d'après le relevé du tenant (faitage audit, sur le poste du technicien)."
+  nl: "Faîtage: MFA, voorwaardelijke toegang, rollen, doorsturen van e-mail, extern delen, gasten en licenties, op basis van de momentopname van de tenant (faitage audit, op de pc van de technicus)."
+  en: "Faîtage: MFA, Conditional Access, roles, mail forwarding, external sharing, guests and licences, from the tenant snapshot (faitage audit, on the technician's PC)."
+duration: {min: 10, max: 60}
+steps:
+  - {tool: faitage, profile: analyse, scope: console}

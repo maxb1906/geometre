@@ -1,0 +1,13 @@
+# Bilan sauvegardes (édition Audit) : logiciels, réussite des travaux et
+# clichés VSS de chaque machine ; la déclaration 3-2-1 se passe en paramètre
+# (--param etai.declaration=…\declaration.yaml).
+id: bilan-sauvegardes
+order: 7
+label: {fr: "Bilan sauvegardes", nl: "Overzicht back-ups", en: "Backup assessment"}
+description:
+  fr: "Étai sur chaque machine : logiciels de sauvegarde, dernier succès et échecs (Sauvegarde Windows Server, Veeam), clichés instantanés, règle 3-2-1 déclarée."
+  nl: "Étai op elke machine: back-upsoftware, laatste succes en mislukkingen (Windows Server Back-up, Veeam), schaduwkopieën, verklaarde 3-2-1-regel."
+  en: "Étai on each machine: backup software, last success and failures (Windows Server Backup, Veeam), shadow copies, declared 3-2-1 rule."
+duration: {min: 20, max: 60}
+steps:
+  - {tool: etai, profile: bilan}
