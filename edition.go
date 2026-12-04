@@ -22,7 +22,7 @@ func Edition(version string) *edition.Edition {
 		Kind:     suite.T3("Audit", "Audit", "Audit"),
 		Subtitle: suite.T3("Suite d'audit — réseau, sécurité Windows, Active Directory, applicatif, stockage", "Auditsuite — netwerk, Windows-beveiliging, Active Directory, toepassingen, opslag", "Audit suite — network, Windows security, Active Directory, applications, storage"),
 		Accent:   "#1f5f8b",
-		Tools:    []string{"aplomb", "arpent", "releve", "cadastre", "trousseau", "faitage", "etai", "huisserie"},
+		Tools:    []string{"aplomb", "arpent", "releve", "cadastre", "trousseau", "faitage", "etai", "huisserie", "facade", "calibre", "girouette", "charpente", "epure"},
 		Profiles: sub,
 		Remote:   true,
 		Version:  version,

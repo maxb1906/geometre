@@ -1,0 +1,12 @@
+# Documentation du parc (édition Audit) : Épure relit un dossier
+# d'intervention déjà produit (--param epure.dossier=…\interventions\<id>).
+id: documentation
+order: 13
+label: {fr: "Documentation du parc", nl: "Documentatie van het park", en: "Fleet documentation"}
+description:
+  fr: "Épure : registre des actifs et des risques, schéma réseau draw.io, exports NetBox et GLPI à partir des résultats d'une intervention."
+  nl: "Épure: register van activa en risico's, netwerkschema draw.io, exports NetBox en GLPI op basis van de resultaten van een interventie."
+  en: "Épure: asset and risk registers, draw.io network diagram, NetBox and GLPI exports from the results of an intervention."
+duration: {min: 5, max: 30}
+steps:
+  - {tool: epure, profile: dossier, scope: console}

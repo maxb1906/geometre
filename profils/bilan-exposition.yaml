@@ -1,0 +1,13 @@
+# Bilan exposition (édition Audit) : domaine de messagerie et services
+# exposés sur Internet, analysés une fois depuis la console
+# (--param facade.domain=client.be [--param facade.targets=ip1,ip2]).
+id: bilan-exposition
+order: 9
+label: {fr: "Bilan exposition Internet", nl: "Overzicht internetblootstelling", en: "Internet exposure assessment"}
+description:
+  fr: "Façade : SPF, DKIM, DMARC, MTA-STS, DNSSEC, CAA, sous-domaines orphelins, ports et certificats des adresses publiques déclarées."
+  nl: "Façade: SPF, DKIM, DMARC, MTA-STS, DNSSEC, CAA, verweesde subdomeinen, poorten en certificaten van de opgegeven publieke adressen."
+  en: "Façade: SPF, DKIM, DMARC, MTA-STS, DNSSEC, CAA, dangling subdomains, ports and certificates of the declared public addresses."
+duration: {min: 10, max: 120}
+steps:
+  - {tool: facade, profile: domaine, scope: console}

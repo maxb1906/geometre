@@ -1,0 +1,13 @@
+# Bilan Wi-Fi (édition Audit) : radio du poste qui exécute (portable du
+# technicien), jamais à distance (--param girouette.ssids=Client,Client-Invite).
+id: bilan-wifi
+order: 11
+label: {fr: "Bilan Wi-Fi", nl: "Wifi-overzicht", en: "Wi-Fi assessment"}
+description:
+  fr: "Girouette depuis ce poste : sécurité des réseaux du client (WEP, ouvert, TKIP, WPS), points d'accès suspects, canaux, profils Wi-Fi enregistrés."
+  nl: "Girouette vanaf deze pc: beveiliging van de netwerken van de klant (WEP, open, TKIP, WPS), verdachte toegangspunten, kanalen, opgeslagen wifiprofielen."
+  en: "Girouette from this PC: security of the client's networks (WEP, open, TKIP, WPS), suspicious access points, channels, saved Wi-Fi profiles."
+duration: {min: 10, max: 30}
+local_only: true
+steps:
+  - {tool: girouette, profile: bilan}

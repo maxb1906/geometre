@@ -1,0 +1,13 @@
+# Bilan serveurs (édition Audit) : rôles porteurs des serveurs ciblés
+# (Hyper-V, SQL Server, DNS, DHCP) ; inventaires Proxmox/VMware facultatifs
+# (--param charpente.import=…\pve-resources.json,…\vSnapshot.csv).
+id: bilan-serveurs
+order: 12
+label: {fr: "Bilan serveurs et hyperviseurs", nl: "Overzicht servers en hypervisors", en: "Servers and hypervisors assessment"}
+description:
+  fr: "Charpente sur chaque serveur : points de contrôle anciens, stockage des VM, SQL Server (support, authentification, compte de service), zones DNS, étendues DHCP, hyperviseurs hors support."
+  nl: "Charpente op elke server: oude controlepunten, VM-opslag, SQL Server (ondersteuning, authenticatie, serviceaccount), DNS-zones, DHCP-bereiken, niet-ondersteunde hypervisors."
+  en: "Charpente on each server: old checkpoints, VM storage, SQL Server (support, authentication, service account), DNS zones, DHCP scopes, unsupported hypervisors."
+duration: {min: 10, max: 120}
+steps:
+  - {tool: charpente, profile: serveur}
