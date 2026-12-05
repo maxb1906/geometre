@@ -4,8 +4,8 @@
   {
    "tool": "aplomb",
    "repo": "https://github.com/maxb1906/aplomb",
-   "ref": "v3.0.0",
-   "version": "3.0.0",
+   "ref": "v3.1.0",
+   "version": "3.1.0",
    "contract": "2",
    "build": "make build-all VERSION={version}",
    "files": {
@@ -20,8 +20,8 @@
   {
    "tool": "arpent",
    "repo": "https://github.com/maxb1906/arpent",
-   "ref": "v1.0.0",
-   "version": "1.0.0",
+   "ref": "v1.1.0",
+   "version": "1.1.0",
    "contract": "2",
    "build": "make windows VERSION={version}",
    "files": {
@@ -37,8 +37,8 @@
   {
    "tool": "trousseau",
    "repo": "https://github.com/maxb1906/trousseau",
-   "ref": "v1.0.0",
-   "version": "1.0.0",
+   "ref": "v1.1.0",
+   "version": "1.1.0",
    "contract": "2",
    "build": "make build-all VERSION={version}",
    "files": {
@@ -53,8 +53,8 @@
   {
    "tool": "releve",
    "repo": "https://github.com/maxb1906/releve",
-   "ref": "v1.1.0",
-   "version": "1.1.0",
+   "ref": "v1.2.0",
+   "version": "1.2.0",
    "contract": "2",
    "build": "make build-all VERSION={version}",
    "files": {
@@ -69,8 +69,8 @@
   {
    "tool": "cadastre",
    "repo": "https://github.com/maxb1906/cadastre",
-   "ref": "v2.0.0",
-   "version": "2.0.0",
+   "ref": "v2.1.0",
+   "version": "2.1.0",
    "contract": "2",
    "build": "make build-all VERSION={version}",
    "files": {
@@ -79,6 +79,134 @@
     },
     "arm64": {
      "dist/cadastre-windows-arm64.exe": "cadastre.exe"
+    }
+   }
+  },
+  {
+   "tool": "faitage",
+   "repo": "https://github.com/maxb1906/faitage",
+   "ref": "v1.0.0",
+   "version": "1.0.0",
+   "contract": "2",
+   "build": "make build-all VERSION={version}",
+   "files": {
+    "amd64": {
+     "dist/faitage-windows-amd64.exe": "faitage.exe"
+    },
+    "arm64": {
+     "dist/faitage-windows-arm64.exe": "faitage.exe"
+    }
+   }
+  },
+  {
+   "tool": "etai",
+   "repo": "https://github.com/maxb1906/etai",
+   "ref": "v1.0.0",
+   "version": "1.0.0",
+   "contract": "2",
+   "build": "make build-all VERSION={version}",
+   "files": {
+    "amd64": {
+     "dist/etai-windows-amd64.exe": "etai.exe"
+    },
+    "arm64": {
+     "dist/etai-windows-arm64.exe": "etai.exe"
+    }
+   }
+  },
+  {
+   "tool": "huisserie",
+   "repo": "https://github.com/maxb1906/huisserie",
+   "ref": "v1.0.0",
+   "version": "1.0.0",
+   "contract": "2",
+   "build": "make build-all VERSION={version}",
+   "files": {
+    "amd64": {
+     "dist/huisserie-windows-amd64.exe": "huisserie.exe"
+    },
+    "arm64": {
+     "dist/huisserie-windows-arm64.exe": "huisserie.exe"
+    }
+   }
+  },
+  {
+   "tool": "facade",
+   "repo": "https://github.com/maxb1906/facade",
+   "ref": "v1.0.0",
+   "version": "1.0.0",
+   "contract": "2",
+   "build": "make build-all VERSION={version}",
+   "files": {
+    "amd64": {
+     "dist/facade-windows-amd64.exe": "facade.exe"
+    },
+    "arm64": {
+     "dist/facade-windows-arm64.exe": "facade.exe"
+    }
+   }
+  },
+  {
+   "tool": "calibre",
+   "repo": "https://github.com/maxb1906/calibre",
+   "ref": "v1.0.0",
+   "version": "1.0.0",
+   "contract": "2",
+   "build": "make build-all VERSION={version}",
+   "files": {
+    "amd64": {
+     "dist/calibre-windows-amd64.exe": "calibre.exe"
+    },
+    "arm64": {
+     "dist/calibre-windows-arm64.exe": "calibre.exe"
+    }
+   }
+  },
+  {
+   "tool": "girouette",
+   "repo": "https://github.com/maxb1906/girouette",
+   "ref": "v1.0.0",
+   "version": "1.0.0",
+   "contract": "2",
+   "build": "make build-all VERSION={version}",
+   "files": {
+    "amd64": {
+     "dist/girouette-windows-amd64.exe": "girouette.exe"
+    },
+    "arm64": {
+     "dist/girouette-windows-arm64.exe": "girouette.exe"
+    }
+   }
+  },
+  {
+   "tool": "charpente",
+   "repo": "https://github.com/maxb1906/charpente",
+   "ref": "v1.0.0",
+   "version": "1.0.0",
+   "contract": "2",
+   "build": "make build-all VERSION={version}",
+   "files": {
+    "amd64": {
+     "dist/charpente-windows-amd64.exe": "charpente.exe"
+    },
+    "arm64": {
+     "dist/charpente-windows-arm64.exe": "charpente.exe"
+    }
+   }
+  },
+  {
+   "tool": "epure",
+   "repo": "https://github.com/maxb1906/epure",
+   "ref": "v1.0.0",
+   "version": "1.0.0",
+   "contract": "2",
+   "build": "make build-all VERSION={version}",
+   "files": {
+    "amd64": {
+     "dist/epure-windows-amd64.exe": "epure.exe"
+    },
+    "arm64": {
+     "dist/epure-windows-arm64.exe": "epure.exe"
     }
    }
   }
