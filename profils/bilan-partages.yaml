@@ -2,11 +2,12 @@
 # serveurs de fichiers ciblés.
 id: bilan-partages
 order: 8
-label: {fr: "Bilan partages et RGPD", nl: "Overzicht shares en AVG", en: "Shares and GDPR assessment"}
+label: {fr: "Bilan partages et RGPD", nl: "Overzicht shares en AVG", en: "Shares and GDPR assessment", de: "Prüfung von Freigaben und DSGVO"}
 description:
   fr: "Huisserie sur chaque serveur de fichiers : accès effectifs des groupes larges, héritage, comptes orphelins, données personnelles sensibles (registre national, IBAN, santé)."
   nl: "Huisserie op elke bestandsserver: effectieve toegang van brede groepen, overerving, verweesde accounts, gevoelige persoonsgegevens (rijksregister, IBAN, gezondheid)."
   en: "Huisserie on each file server: effective access of broad groups, inheritance, orphaned accounts, sensitive personal data (national register, IBAN, health)."
+  de: "Huisserie auf jedem Dateiserver: effektiver Zugriff breiter Gruppen, Vererbung, verwaiste Konten, sensible personenbezogene Daten (Nationalregister, IBAN, Gesundheit)."
 duration: {min: 60, max: 900}
 steps:
   - {tool: huisserie, profile: complet}

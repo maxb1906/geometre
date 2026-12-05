@@ -2,11 +2,12 @@
 # pare-feu, routeurs et switches (--param calibre.files=…\fw.conf,…\sw.cfg).
 id: bilan-equipements
 order: 10
-label: {fr: "Bilan équipements réseau", nl: "Overzicht netwerkapparatuur", en: "Network devices assessment"}
+label: {fr: "Bilan équipements réseau", nl: "Overzicht netwerkapparatuur", en: "Network devices assessment", de: "Prüfung der Netzwerkgeräte"}
 description:
   fr: "Calibre sur les configurations exportées (FortiGate, pfSense/OPNsense, MikroTik, HPE ProCurve/Aruba) : administration exposée, règles trop larges, SNMP, comptes, journalisation, NTP, firmware hors support."
   nl: "Calibre op geëxporteerde configuraties (FortiGate, pfSense/OPNsense, MikroTik, HPE ProCurve/Aruba): blootgesteld beheer, te ruime regels, SNMP, accounts, logging, NTP, niet-ondersteunde firmware."
   en: "Calibre on exported configurations (FortiGate, pfSense/OPNsense, MikroTik, HPE ProCurve/Aruba): exposed administration, overly broad rules, SNMP, accounts, logging, NTP, unsupported firmware."
+  de: "Calibre auf exportierten Konfigurationen (FortiGate, pfSense/OPNsense, MikroTik, HPE ProCurve/Aruba): exponierte Verwaltung, zu weite Regeln, SNMP, Konten, Protokollierung, NTP, nicht unterstützte Firmware."
 duration: {min: 5, max: 60}
 steps:
   - {tool: calibre, profile: fichiers, scope: console}

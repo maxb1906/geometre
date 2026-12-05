@@ -2,11 +2,12 @@
 # Aplomb sur les contrôleurs de domaine ciblés, puis Arpent.
 id: bilan-domaine
 order: 3
-label: {fr: "Bilan domaine", nl: "Domeinoverzicht", en: "Domain assessment"}
+label: {fr: "Bilan domaine", nl: "Domeinoverzicht", en: "Domain assessment", de: "Prüfung der Domäne"}
 description:
   fr: "Trousseau (une fois, depuis la console), Aplomb sur les contrôleurs de domaine, puis Arpent."
   nl: "Trousseau (één keer, vanuit de console), Aplomb op de domeincontrollers en daarna Arpent."
   en: "Trousseau (once, from the console), Aplomb on the domain controllers, then Arpent."
+  de: "Trousseau (einmal, aus der Konsole), Aplomb auf den Domänencontrollern, dann Arpent."
 duration: {min: 600, max: 1200}
 steps:
   - {tool: trousseau, profile: rapide, scope: console}

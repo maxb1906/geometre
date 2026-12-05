@@ -3,11 +3,12 @@
 # (--param etai.declaration=…\declaration.yaml).
 id: bilan-sauvegardes
 order: 7
-label: {fr: "Bilan sauvegardes", nl: "Overzicht back-ups", en: "Backup assessment"}
+label: {fr: "Bilan sauvegardes", nl: "Overzicht back-ups", en: "Backup assessment", de: "Prüfung der Datensicherung"}
 description:
   fr: "Étai sur chaque machine : logiciels de sauvegarde, dernier succès et échecs (Sauvegarde Windows Server, Veeam), clichés instantanés, règle 3-2-1 déclarée."
   nl: "Étai op elke machine: back-upsoftware, laatste succes en mislukkingen (Windows Server Back-up, Veeam), schaduwkopieën, verklaarde 3-2-1-regel."
   en: "Étai on each machine: backup software, last success and failures (Windows Server Backup, Veeam), shadow copies, declared 3-2-1 rule."
+  de: "Étai auf jedem Rechner: Sicherungssoftware, letzter Erfolg und Fehlschläge (Windows Server-Sicherung, Veeam), Schattenkopien, angegebene 3-2-1-Regel."
 duration: {min: 20, max: 60}
 steps:
   - {tool: etai, profile: bilan}

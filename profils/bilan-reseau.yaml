@@ -1,11 +1,12 @@
 # Bilan réseau (édition Audit) : inventaire du sous-réseau de la machine qui exécute Arpent.
 id: bilan-reseau
 order: 2
-label: {fr: "Bilan réseau", nl: "Netwerkoverzicht", en: "Network assessment"}
+label: {fr: "Bilan réseau", nl: "Netwerkoverzicht", en: "Network assessment", de: "Prüfung des Netzwerks"}
 description:
   fr: "Arpent : inventaire du sous-réseau et des services exposés. À distance, la cible sert de sonde de site et génère du trafic."
   nl: "Arpent: inventaris van het subnet en de blootgestelde diensten. Op afstand dient het doel als sitesonde en genereert het verkeer."
   en: "Arpent: inventory of the subnet and exposed services. Remotely, the target acts as a site probe and generates traffic."
+  de: "Arpent: Inventar des Subnetzes und exponierter Dienste. Aus der Ferne dient das Ziel als Standortsonde und erzeugt Verkehr."
 duration: {min: 240, max: 720}
 steps:
   - {tool: arpent, profile: rapide, params: {ports: quick}}

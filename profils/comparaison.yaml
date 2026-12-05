@@ -1,11 +1,12 @@
 # Comparaison : relevé applicatif de deux machines puis différences (A = référence).
 id: comparaison
 order: 4
-label: {fr: "Comparaison", nl: "Vergelijking", en: "Comparison"}
+label: {fr: "Comparaison", nl: "Vergelijking", en: "Comparison", de: "Vergleich"}
 description:
   fr: "Relevé sur la machine A (référence) et la machine B, puis rapport des différences."
   nl: "Relevé op machine A (referentie) en machine B, daarna een rapport van de verschillen."
   en: "Relevé on machine A (reference) and machine B, then a differences report."
+  de: "Relevé auf Rechner A (Referenz) und Rechner B, dann ein Bericht der Unterschiede."
 duration: {min: 120, max: 240}
 targets: {exact: 2}
 post: releve-diff
