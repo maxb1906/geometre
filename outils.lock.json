@@ -85,8 +85,8 @@
   {
    "tool": "faitage",
    "repo": "https://github.com/maxb1906/faitage",
-   "ref": "v1.0.0",
-   "version": "1.0.0",
+   "ref": "v0.1.0",
+   "version": "0.1.0",
    "contract": "2",
    "build": "make build-all VERSION={version}",
    "files": {
@@ -101,8 +101,8 @@
   {
    "tool": "etai",
    "repo": "https://github.com/maxb1906/etai",
-   "ref": "v1.0.0",
-   "version": "1.0.0",
+   "ref": "v0.1.0",
+   "version": "0.1.0",
    "contract": "2",
    "build": "make build-all VERSION={version}",
    "files": {
@@ -117,8 +117,8 @@
   {
    "tool": "huisserie",
    "repo": "https://github.com/maxb1906/huisserie",
-   "ref": "v1.0.0",
-   "version": "1.0.0",
+   "ref": "v0.1.0",
+   "version": "0.1.0",
    "contract": "2",
    "build": "make build-all VERSION={version}",
    "files": {
@@ -133,8 +133,8 @@
   {
    "tool": "facade",
    "repo": "https://github.com/maxb1906/facade",
-   "ref": "v1.0.0",
-   "version": "1.0.0",
+   "ref": "v0.1.0",
+   "version": "0.1.0",
    "contract": "2",
    "build": "make build-all VERSION={version}",
    "files": {
@@ -149,8 +149,8 @@
   {
    "tool": "calibre",
    "repo": "https://github.com/maxb1906/calibre",
-   "ref": "v1.0.0",
-   "version": "1.0.0",
+   "ref": "v0.1.0",
+   "version": "0.1.0",
    "contract": "2",
    "build": "make build-all VERSION={version}",
    "files": {
@@ -165,8 +165,8 @@
   {
    "tool": "girouette",
    "repo": "https://github.com/maxb1906/girouette",
-   "ref": "v1.0.0",
-   "version": "1.0.0",
+   "ref": "v0.1.0",
+   "version": "0.1.0",
    "contract": "2",
    "build": "make build-all VERSION={version}",
    "files": {
@@ -181,8 +181,8 @@
   {
    "tool": "charpente",
    "repo": "https://github.com/maxb1906/charpente",
-   "ref": "v1.0.0",
-   "version": "1.0.0",
+   "ref": "v0.1.0",
+   "version": "0.1.0",
    "contract": "2",
    "build": "make build-all VERSION={version}",
    "files": {
@@ -197,8 +197,8 @@
   {
    "tool": "epure",
    "repo": "https://github.com/maxb1906/epure",
-   "ref": "v1.0.0",
-   "version": "1.0.0",
+   "ref": "v0.1.0",
+   "version": "0.1.0",
    "contract": "2",
    "build": "make build-all VERSION={version}",
    "files": {
